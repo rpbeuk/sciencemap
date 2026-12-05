@@ -178,6 +178,27 @@ grant execute on function public.sciencemap_unflag_card(text, text) to authentic
 grant execute on function public.sciencemap_complete_card(text, text) to authenticated;
 grant execute on function public.sciencemap_reopen_card(text, text) to authenticated;
 
+-- Any logged-in user: add a note to a flagged/completed card without changing its status
+alter table public.sciencemap_card_history drop constraint if exists sciencemap_card_history_action_check;
+alter table public.sciencemap_card_history add constraint sciencemap_card_history_action_check
+  check (action in ('flagged', 'unflagged', 'completed', 'reopened', 'note'));
+
+create or replace function public.sciencemap_add_note(p_card_key text, p_note text)
+returns void language plpgsql security definer set search_path = public as $$
+declare r public.sciencemap_card_actions;
+begin
+  if auth.uid() is null then raise exception 'Not logged in'; end if;
+  if coalesce(trim(p_note), '') = '' then raise exception 'Note is empty'; end if;
+  select * into r from public.sciencemap_card_actions where card_key = p_card_key;
+  if not found then raise exception 'Card is not flagged'; end if;
+  insert into public.sciencemap_card_history
+    (card_key, action, actor_id, actor_name, note, title, institution, department, dataset_tag)
+  values (p_card_key, 'note', auth.uid(), public.sciencemap_actor_name(), trim(p_note),
+          r.title, r.institution, r.department, r.dataset_tag);
+end $$;
+revoke all on function public.sciencemap_add_note(text, text) from public, anon;
+grant execute on function public.sciencemap_add_note(text, text) to authenticated;
+
 -- Lets a user store their own display name (never touches the role)
 create or replace function public.sciencemap_set_my_name(p_name text)
 returns void language plpgsql security definer set search_path = public as $$

@@ -79,6 +79,9 @@ export const unflagCard = (cardKey: string, note?: string) =>
 export const completeCard = (cardKey: string, note?: string) =>
   rpc('sciencemap_complete_card', { p_card_key: cardKey, p_note: note || null });
 
+export const addNote = (cardKey: string, note: string) =>
+  rpc('sciencemap_add_note', { p_card_key: cardKey, p_note: note });
+
 export const reopenCard = (cardKey: string, note?: string) =>
   rpc('sciencemap_reopen_card', { p_card_key: cardKey, p_note: note || null });
 

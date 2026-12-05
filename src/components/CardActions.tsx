@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { User } from '../utils/authClient';
 import {
+  addNote,
   completeCard,
   flagCard,
   formatDateTime,
@@ -23,6 +24,7 @@ const ACTION_LABELS: Record<string, string> = {
   unflagged: 'Flag removed',
   completed: 'Visit completed',
   reopened: 'Reopened',
+  note: 'Note',
 };
 
 const buttonStyle = (bg: string): React.CSSProperties => ({
@@ -39,8 +41,23 @@ const buttonStyle = (bg: string): React.CSSProperties => ({
 export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardAction; cardKey: string; onChanged: () => Promise<void> | void }) {
   const [hover, setHover] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [text, setText] = useState('');
   if (!action) return null;
   const done = action.status === 'completed';
+
+  const saveNote = async () => {
+    if (busy || !text.trim()) return;
+    setBusy(true);
+    try {
+      await addNote(cardKey, text);
+      setText('');
+      await onChanged();
+    } catch (err: any) {
+      alert(err.message || 'Could not save note');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const toggle = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -112,7 +129,19 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
             </div>
           )}
           <div style={{ marginTop: '6px', opacity: 0.7, fontStyle: 'italic' }}>
-            {done ? 'Click to set back to open' : 'Click to mark as visited'}
+            {done ? 'Click symbol to set back to open' : 'Click symbol to mark as visited'}
+          </div>
+          <div style={{ marginTop: '6px', display: 'flex', gap: '4px' }}>
+            <input
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && saveNote()}
+              placeholder="Add note…"
+              style={{ flex: 1, minWidth: 0, fontSize: '10px', padding: '2px 4px' }}
+            />
+            <button disabled={busy || !text.trim()} style={buttonStyle('#2563eb')} onClick={saveNote}>
+              Save
+            </button>
           </div>
         </div>
       )}
@@ -160,7 +189,7 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
     datasetTag: pub.dataset_tag || '',
   };
 
-  const showNoteInput = isManager || action?.status === 'flagged';
+  const showNoteInput = true;
 
   return (
     <div
@@ -195,6 +224,15 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
         {isManager && action?.status === 'completed' && (
           <button disabled={busy} style={buttonStyle('#2563eb')} onClick={() => run(() => reopenCard(cardKey, note))}>
             ↺ Reopen
+          </button>
+        )}
+        {action && (
+          <button
+            disabled={busy || !note.trim()}
+            style={buttonStyle('#7c3aed')}
+            onClick={() => run(() => addNote(cardKey, note))}
+          >
+            💾 Save note
           </button>
         )}
         <button style={buttonStyle('#9ca3af')} onClick={toggleHistory}>
