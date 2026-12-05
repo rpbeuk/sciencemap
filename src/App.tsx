@@ -156,60 +156,57 @@ function AppContent() {
       backgroundColor: '#f5f5f5',
       position: 'relative',
     }}>
-      {/* User Info & Logout Button */}
-      <div style={{
-        position: 'absolute',
-        top: '16px',
-        right: '16px',
-        zIndex: 100,
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        background: 'white',
-        padding: '10px 14px',
-        borderRadius: '8px',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-        fontSize: '12px',
-      }}>
-        <span style={{ color: '#6b7280' }}>
-          👤 {user.name || user.email} {user.role === 'manager' ? '(manager)' : ''}
-        </span>
-        {user.role === 'manager' && (
-          <button
-            onClick={() => setShowOverview(true)}
-            style={{
-              background: '#2563eb', color: 'white', border: 'none', padding: '6px 10px',
-              borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: '600',
-            }}
-          >
-            Visits overview
-          </button>
-        )}
-        <button
-          onClick={handleLogout}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            background: '#ef4444',
-            color: 'white',
-            border: 'none',
-            padding: '6px 10px',
-            borderRadius: '6px',
-            cursor: 'pointer',
+      <FilterPanel
+        onFiltersChange={setFilters}
+        header={
+          <div style={{
+            margin: '-16px 0 24px 0',
+            padding: '10px 12px',
+            background: 'white',
+            border: '1px solid #e5e7eb',
+            borderRadius: '8px',
             fontSize: '12px',
-            fontWeight: '600',
-            transition: 'all 0.2s ease',
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = '#dc2626')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = '#ef4444')}
-        >
-          <LogOut size={14} />
-          Logout
-        </button>
-      </div>
-
-      <FilterPanel onFiltersChange={setFilters} />
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+          }}>
+            <span style={{ color: '#6b7280', wordBreak: 'break-all' }}>
+              👤 {user.name || user.email} {user.role === 'manager' ? '(manager)' : ''}
+            </span>
+            {user.role === 'manager' && (
+              <button
+                onClick={() => setShowOverview(true)}
+                style={{
+                  background: '#2563eb', color: 'white', border: 'none', padding: '6px 10px',
+                  borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: '600',
+                }}
+              >
+                Visits overview
+              </button>
+            )}
+            <button
+              onClick={handleLogout}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                background: '#ef4444',
+                color: 'white',
+                border: 'none',
+                padding: '6px 10px',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                fontSize: '12px',
+                fontWeight: '600',
+              }}
+            >
+              <LogOut size={14} />
+              Logout
+            </button>
+          </div>
+        }
+      />
 
       {showOverview && user.role === 'manager' && (
         <VisitsOverview actions={cardActions} onClose={() => setShowOverview(false)} />

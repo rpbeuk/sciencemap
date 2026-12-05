@@ -8,6 +8,7 @@ export interface FilterOptions {
 
 interface FilterPanelProps {
   onFiltersChange: (filters: FilterOptions) => void;
+  header?: React.ReactNode;
 }
 
 const TERRITORY_STRUCTURE: Record<string, string[]> = {
@@ -30,7 +31,7 @@ const DATASETS = [
   'CGT - Translational',
 ];
 
-const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange }) => {
+const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange, header }) => {
   const [expandedCountry, setExpandedCountry] = useState<string | null>('Belgium/Lux');
   const [selectedTerritories, setSelectedTerritories] = useState<string[]>(['N101', 'N102', 'N106', 'N109', 'N101', 'N103', 'N104', 'N108', 'N110']);
   const [selectedPortfolios, setSelectedPortfolios] = useState<string[]>(PORTFOLIOS);
@@ -117,6 +118,8 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange }) => {
       }}>
         ScienceMap
       </h1>
+
+      {header}
 
       {/* Territory Section */}
       <div style={{ marginBottom: '32px' }}>
