@@ -169,7 +169,9 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
     datasetTag: pub.dataset_tag || '',
   };
 
-  const showNoteInput = true;
+  const showNoteInput = isManager || !!action;
+
+  if (!isManager && !action && !hasHistory) return null;
 
   return (
     <div
@@ -203,7 +205,7 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
             🚩 Flag
           </button>
         )}
-        {action?.status === 'flagged' && (
+        {isManager && action?.status === 'flagged' && (
           <button disabled={busy} style={buttonStyle('#16a34a')} onClick={() => run(() => completeCard(cardKey, note))}>
             ✓ Mark visited
           </button>

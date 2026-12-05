@@ -418,14 +418,12 @@ function AppContent() {
                       )}
                     </div>
 
-                    {user.role === 'manager' && (
                     <CardActions
                       pub={pub}
                       user={user}
                       action={cardActions[getCardKey(pub)]}
                       onChanged={refreshCardActions}
                     />
-                    )}
                   </div>
                 ))}
               </div>
