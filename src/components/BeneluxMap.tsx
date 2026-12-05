@@ -214,7 +214,7 @@ const BeneluxMap: React.FC<MapProps> = ({
     });
 
     // Nudge overlapping markers apart (in pixels) and draw a thin line back to the true location
-    const MIN_DIST = 44;
+    const MIN_DIST = 22;
     const applySpread = () => {
       linesRef.current.forEach(l => map.removeLayer(l));
       linesRef.current = [];
