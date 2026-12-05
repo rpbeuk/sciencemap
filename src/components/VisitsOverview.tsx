@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import writeExcelFile from 'write-excel-file/browser';
 import { formatDateTime, loadCardHistory } from '../utils/cardActions';
 import { ActionIcon } from './CardActions';
 import type { CardAction, CardHistoryEntry } from '../utils/cardActions';
@@ -59,6 +60,44 @@ export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
     </button>
   );
 
+  const exportExcel = async () => {
+    const head = (labels: string[]) => labels.map(value => ({ value, fontWeight: 'bold' as const }));
+    const cell = (v?: string | null) => (v ? v : null);
+    let sheetData: any[][];
+    let fileName: string;
+    if (tab === 'visits') {
+      fileName = 'sciencemap-visits';
+      sheetData = [
+        head(['Status', 'Institution', 'Department', 'Dataset', 'Publication', 'Flagged by', 'Flagged at', 'Completed by', 'Completed at', 'Note']),
+        ...rows.map(a => [
+          a.status === 'completed' ? 'Completed' : 'Open',
+          cell(a.institution), cell(a.department),
+          cell(DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag), cell(a.title),
+          cell(a.flagged_by_name), cell(a.flagged_at ? formatDateTime(a.flagged_at) : ''),
+          cell(a.completed_by_name), cell(a.completed_at ? formatDateTime(a.completed_at) : ''),
+          cell(a.status === 'completed' ? a.visit_note : a.flag_note),
+        ]),
+      ];
+    } else {
+      fileName = 'sciencemap-history';
+      sheetData = [
+        head(['When', 'Action', 'By', 'Institution', 'Publication', 'Note']),
+        ...history.map(h => [
+          cell(formatDateTime(h.created_at)), h.action, cell(h.actor_name),
+          cell(h.institution), cell(h.title), cell(h.note),
+        ]),
+      ];
+    }
+    try {
+      await writeExcelFile(sheetData, {
+        worker: false,
+        columns: sheetData[0].map((_, i) => ({ width: i === 4 || i === 3 ? 45 : 22 })),
+      } as any).toFile(`${fileName}-${new Date().toISOString().slice(0, 10)}.xlsx`);
+    } catch (e: any) {
+      setError(e.message || 'Export failed');
+    }
+  };
+
   return (
     <div style={{
       position: 'fixed', inset: 0, background: 'white', zIndex: 2000, overflowY: 'auto',
@@ -77,6 +116,21 @@ export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
       <div style={{ margin: '12px 0', display: 'flex', gap: '4px', borderBottom: '1px solid #e5e7eb' }}>
         {tabButton('visits', `Visits (${open.length} open · ${completed.length} completed)`)}
         {tabButton('history', 'Full history')}
+        <button
+          onClick={exportExcel}
+          title="Export to Excel"
+          style={{
+            marginLeft: '8px', alignSelf: 'center', display: 'flex', alignItems: 'center', gap: '5px',
+            padding: '4px 8px', background: '#16a34a', color: 'white', border: 'none',
+            borderRadius: '4px', cursor: 'pointer', fontSize: '12px', fontWeight: 700,
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="1" y="1" width="14" height="14" rx="2" fill="white" />
+            <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          Excel
+        </button>
       </div>
 
       {error && <div style={{ color: '#b91c1c' }}>{error}</div>}
