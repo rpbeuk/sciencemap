@@ -149,6 +149,17 @@ function AppContent() {
     ? activeInstitution?.departments.find((d: any) => d.name === selectedDepartment.name) || null
     : null;
 
+  // Same property rows, in the same order, on every card of the open department
+  const propertyRows: [string, (p: any) => string | undefined][] = [];
+  if (activeDepartment) {
+    const pubs: any[] = activeDepartment.publications;
+    if (pubs.some(p => p.year > 0)) propertyRows.push(['Year', p => (p.year > 0 ? String(p.year) : undefined)]);
+    if (pubs.some(p => p.journal)) propertyRows.push(['Journal', p => p.journal || undefined]);
+    const labels: string[] = [];
+    pubs.forEach(p => Object.keys(p.details || {}).forEach(l => { if (!labels.includes(l)) labels.push(l); }));
+    labels.forEach(l => propertyRows.push([l, p => p.details?.[l]]));
+  }
+
   return (
     <div style={{ 
       display: 'flex',
@@ -373,30 +384,16 @@ function AppContent() {
                     </h4>
 
                     {/* Properties - Always Visible */}
-                    <div style={{ fontSize: '10px', color: '#666', lineHeight: '1.6', flex: 1 }}>
-                      {pub.year > 0 && (
-                        <div style={{ marginBottom: '6px' }}>
-                          <strong>Year:</strong> {pub.year}
-                        </div>
-                      )}
-                      
-                      {pub.journal && (
-                        <div style={{ marginBottom: '6px' }}>
-                          <strong>Journal:</strong> {pub.journal}
-                        </div>
-                      )}
-
-                      {Object.entries(pub.details || {}).map(([label, value]) => (
-                        <div key={label} title={value as string} style={{
-                          marginBottom: '6px',
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                        }}>
-                          <strong>{label}:</strong> {value as string}
-                        </div>
-                      ))}
+                    <div style={{ fontSize: '10px', color: '#666', lineHeight: '1.35', flex: 1 }}>
+                      {propertyRows.map(([label, getValue]) => {
+                        const value = getValue(pub);
+                        return (
+                          <div key={label} style={{ marginBottom: '2px', wordBreak: 'break-word' }}>
+                            <strong>{label}:</strong>{' '}
+                            {value ? value : <span style={{ color: '#d1d5db' }}>–</span>}
+                          </div>
+                        );
+                      })}
                     </div>
 
                     {/* Summary - Shows on Hover */}
