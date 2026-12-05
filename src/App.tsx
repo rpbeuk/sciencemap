@@ -265,6 +265,16 @@ function AppContent() {
                 {label}
               </div>
             ))}
+            <div style={{ borderTop: '1px solid #e5e7eb', marginTop: '4px', paddingTop: '4px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: '2px 0' }}>
+                <span style={{ width: '12px', height: '12px', borderRadius: '50%', border: '3px solid #f97316', boxSizing: 'border-box', display: 'inline-block' }} />
+                Flagged target
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: '2px 0' }}>
+                <span style={{ width: '12px', height: '12px', borderRadius: '50%', border: '3px solid #16a34a', boxSizing: 'border-box', display: 'inline-block' }} />
+                All flagged visited
+              </div>
+            </div>
           </div>
 
           {activeDepartment && (
