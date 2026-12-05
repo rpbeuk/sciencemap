@@ -138,6 +138,10 @@ function AppContent() {
     }))
     .filter(inst => inst.publications.length > 0);
 
+  const visibleCardKeys = new Set(
+    filteredInstitutions.flatMap(inst => inst.publications.map((p: any) => getCardKey(p)))
+  );
+
   const activeInstitution = selectedInstitution
     ? filteredInstitutions.find(i => i.name === selectedInstitution.name) || null
     : null;
@@ -207,7 +211,7 @@ function AppContent() {
       />
 
       {showOverview && (
-        <VisitsOverview actions={cardActions} onClose={() => setShowOverview(false)} />
+        <VisitsOverview actions={cardActions} visibleKeys={visibleCardKeys} onClose={() => setShowOverview(false)} />
       )}
       
       <div style={{ 

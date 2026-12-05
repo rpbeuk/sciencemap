@@ -5,6 +5,7 @@ import type { CardAction, CardHistoryEntry } from '../utils/cardActions';
 
 interface Props {
   actions: Record<string, CardAction>;
+  visibleKeys: Set<string>;
   onClose: () => void;
 }
 
@@ -19,9 +20,10 @@ const DATASET_LABELS: Record<string, string> = {
 const th: React.CSSProperties = { textAlign: 'left', padding: '8px', borderBottom: '2px solid #e5e7eb', fontSize: '12px' };
 const td: React.CSSProperties = { padding: '8px', borderBottom: '1px solid #f3f4f6', fontSize: '12px', verticalAlign: 'top' };
 
-export function VisitsOverview({ actions, onClose }: Props) {
+export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
   const [tab, setTab] = useState<Tab>('visits');
-  const [history, setHistory] = useState<CardHistoryEntry[]>([]);
+  const [allHistory, setHistory] = useState<CardHistoryEntry[]>([]);
+  const history = allHistory.filter(h => visibleKeys.has(h.card_key));
   const [employee, setEmployee] = useState('');
   const [error, setError] = useState('');
 
@@ -29,7 +31,7 @@ export function VisitsOverview({ actions, onClose }: Props) {
     loadCardHistory().then(setHistory).catch(e => setError(e.message));
   }, [actions]);
 
-  const all = Object.values(actions);
+  const all = Object.values(actions).filter(a => visibleKeys.has(a.card_key));
   const completed = all
     .filter(a => a.status === 'completed')
     .sort((a, b) => (b.completed_at || '').localeCompare(a.completed_at || ''));
