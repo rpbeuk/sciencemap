@@ -198,6 +198,7 @@ begin
 end $$;
 revoke all on function public.sciencemap_add_note(text, text) from public, anon;
 grant execute on function public.sciencemap_add_note(text, text) to authenticated;
+notify pgrst, 'reload schema';
 
 -- Lets a user store their own display name (never touches the role)
 create or replace function public.sciencemap_set_my_name(p_name text)

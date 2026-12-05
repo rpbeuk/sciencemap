@@ -41,23 +41,8 @@ const buttonStyle = (bg: string): React.CSSProperties => ({
 export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardAction; cardKey: string; onChanged: () => Promise<void> | void }) {
   const [hover, setHover] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [text, setText] = useState('');
   if (!action) return null;
   const done = action.status === 'completed';
-
-  const saveNote = async () => {
-    if (busy || !text.trim()) return;
-    setBusy(true);
-    try {
-      await addNote(cardKey, text);
-      setText('');
-      await onChanged();
-    } catch (err: any) {
-      alert(err.message || 'Could not save note');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const toggle = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -118,30 +103,16 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
             <strong>Flagged</strong> by {action.flagged_by_name}
             <br />
             {formatDateTime(action.flagged_at)}
-            {action.flag_note && <div style={{ opacity: 0.8 }}>{action.flag_note}</div>}
           </div>
           {done && (
             <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px solid #4b5563' }}>
               <strong>Visited</strong> by {action.completed_by_name}
               <br />
               {formatDateTime(action.completed_at)}
-              {action.visit_note && <div style={{ opacity: 0.8 }}>{action.visit_note}</div>}
             </div>
           )}
           <div style={{ marginTop: '6px', opacity: 0.7, fontStyle: 'italic' }}>
             {done ? 'Click symbol to set back to open' : 'Click symbol to mark as visited'}
-          </div>
-          <div style={{ marginTop: '6px', display: 'flex', gap: '4px' }}>
-            <input
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && saveNote()}
-              placeholder="Add note…"
-              style={{ flex: 1, minWidth: 0, fontSize: '10px', padding: '2px 4px' }}
-            />
-            <button disabled={busy || !text.trim()} style={buttonStyle('#2563eb')} onClick={saveNote}>
-              Save
-            </button>
           </div>
         </div>
       )}
