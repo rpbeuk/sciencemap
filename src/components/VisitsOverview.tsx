@@ -127,7 +127,7 @@ export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
           title="Download as Excel"
           style={{
             marginLeft: 'auto', alignSelf: 'center', display: 'flex', alignItems: 'center', gap: '5px',
-            padding: '4px 10px', background: 'white', color: '#4b5563', border: '1px solid #d1d5db',
+            padding: '4px 10px', background: 'white', color: '#4b5563', border: 'none',
             borderRadius: '4px', cursor: 'pointer', fontSize: '12px', fontWeight: 500,
           }}
         >
