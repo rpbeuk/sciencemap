@@ -206,12 +206,24 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
       style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid #e5e7eb', fontSize: '10px' }}
     >
       {showNoteInput && (
-        <input
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder={action?.status === 'flagged' ? 'Visit note (optional)' : 'Note (optional)'}
-          style={{ width: '100%', boxSizing: 'border-box', fontSize: '11px', padding: '4px', marginBottom: '6px' }}
-        />
+        <div style={{ display: 'flex', gap: '4px', marginBottom: '6px' }}>
+          <input
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={action?.status === 'flagged' ? 'Visit note (optional)' : 'Note (optional)'}
+            style={{ flex: 1, minWidth: 0, boxSizing: 'border-box', fontSize: '11px', padding: '4px' }}
+          />
+          {action && (
+            <button
+              disabled={busy || !note.trim()}
+              title="Save note"
+              style={{ ...buttonStyle('#7c3aed'), fontSize: '13px', padding: '2px 8px', opacity: busy || !note.trim() ? 0.5 : 1 }}
+              onClick={() => run(() => addNote(cardKey, note))}
+            >
+              💾
+            </button>
+          )}
+        </div>
       )}
 
       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -233,15 +245,6 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
         {isManager && action?.status === 'completed' && (
           <button disabled={busy} style={buttonStyle('#2563eb')} onClick={() => run(() => reopenCard(cardKey, note))}>
             ↺ Reopen
-          </button>
-        )}
-        {action && (
-          <button
-            disabled={busy || !note.trim()}
-            style={buttonStyle('#7c3aed')}
-            onClick={() => run(() => addNote(cardKey, note))}
-          >
-            💾 Save note
           </button>
         )}
         {(hasHistory || history) && (
