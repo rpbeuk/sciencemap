@@ -101,6 +101,8 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange, header }) =>
       style={{
         width: '280px',
         height: '100%',
+        boxSizing: 'border-box',
+        flexShrink: 0,
         background: 'linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%)',
         borderRight: '1px solid #e5e7eb',
         padding: '24px',
