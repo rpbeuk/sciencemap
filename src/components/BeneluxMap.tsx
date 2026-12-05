@@ -356,7 +356,7 @@ const BeneluxMap: React.FC<MapProps> = ({
         
         const crmMarker = L.marker([labelLat, labelLng], {
           icon: crmLabel,
-          zIndexOffset: 1000,
+          zIndexOffset: 10500,
         }).addTo(map);
         
         departmentLabelsRef.current.push(crmMarker as any);
@@ -397,6 +397,7 @@ const BeneluxMap: React.FC<MapProps> = ({
       
       const deptMarker = L.marker([deptLat, deptLng], {
         icon: deptIcon,
+        zIndexOffset: 10000,
       }).addTo(map);
       
       // Add click handler to department marker
