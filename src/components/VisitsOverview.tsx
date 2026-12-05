@@ -90,7 +90,7 @@ export function VisitsOverview({ actions, onClose }: Props) {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={th}>Status</th><th style={th}>Institution</th><th style={th}>Department</th>
+                <th style={{ ...th, whiteSpace: 'nowrap' }}>Status</th><th style={th}>Institution</th><th style={th}>Department</th>
                 <th style={th}>Dataset</th><th style={th}>Publication</th><th style={th}>Flagged by</th>
                 <th style={th}>Completed by</th><th style={th}>Note</th>
               </tr>
@@ -100,7 +100,7 @@ export function VisitsOverview({ actions, onClose }: Props) {
                 const done = a.status === 'completed';
                 return (
                   <tr key={a.card_key} style={{ background: done ? '#f0fdf4' : '#fff7ed' }}>
-                    <td style={td}>{done ? '✓ Completed' : '🎯 Open'}</td>
+                    <td style={{ ...td, whiteSpace: 'nowrap' }}>{done ? '✓ Completed' : '🎯 Open'}</td>
                     <td style={td}>{a.institution}</td>
                     <td style={td}>{a.department}</td>
                     <td style={td}>{DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag}</td>
