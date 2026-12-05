@@ -156,7 +156,7 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
               <tr>
                 <th style={{ ...th, whiteSpace: 'nowrap' }}>Status</th><th style={th}>Institution</th><th style={th}>Department</th>
                 <th style={th}>Dataset</th><th style={th}>Publication</th><th style={th}>Flagged by</th>
-                <th style={th}>Completed by</th><th style={th}>Note</th>
+                <th style={th}>Completed by</th>
               </tr>
             </thead>
             <tbody>
@@ -168,14 +168,18 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
                     <td style={td}>{a.institution}</td>
                     <td style={td}>{a.department}</td>
                     <td style={td}>{DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag}</td>
-                    <td style={td}>{a.title}</td>
+                    <td style={td}>
+                      {a.title}
+                      {(done ? a.visit_note : a.flag_note) && (
+                        <div style={{ marginTop: 4, fontStyle: 'italic', color: '#555' }}>📝 {done ? a.visit_note : a.flag_note}</div>
+                      )}
+                    </td>
                     <td style={td}>{a.flagged_by_name} · {formatDateTime(a.flagged_at)}</td>
                     <td style={td}>{done ? `${a.completed_by_name} · ${formatDateTime(a.completed_at)}` : ''}</td>
-                    <td style={td}>{done ? a.visit_note : a.flag_note}</td>
                   </tr>
                 );
               })}
-              {rows.length === 0 && <tr><td style={td} colSpan={8}>No flagged visits yet.</td></tr>}
+              {rows.length === 0 && <tr><td style={td} colSpan={7}>No flagged visits yet.</td></tr>}
             </tbody>
           </table>
         </>
@@ -186,7 +190,7 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
           <thead>
             <tr>
               <th style={th}>When</th><th style={th}>Action</th><th style={th}>By</th>
-              <th style={th}>Institution</th><th style={th}>Publication</th><th style={th}>Note</th>
+              <th style={th}>Institution</th>              <th style={th}>Publication</th>
             </tr>
           </thead>
           <tbody>
@@ -196,11 +200,13 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
                 <td style={td}><ActionIcon action={h.action} /> {h.action}</td>
                 <td style={td}>{h.actor_name}</td>
                 <td style={td}>{h.institution}</td>
-                <td style={td}>{h.title}</td>
-                <td style={td}>{h.note}</td>
+                <td style={td}>
+                  {h.title}
+                  {h.note && <div style={{ marginTop: 4, fontStyle: 'italic', color: '#555' }}>📝 {h.note}</div>}
+                </td>
               </tr>
             ))}
-            {history.length === 0 && <tr><td style={td} colSpan={6}>No history yet.</td></tr>}
+            {history.length === 0 && <tr><td style={td} colSpan={5}>No history yet.</td></tr>}
           </tbody>
         </table>
       )}
