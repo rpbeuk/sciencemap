@@ -69,6 +69,7 @@ const BeneluxMap: React.FC<MapProps> = ({
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef<{ [key: string]: L.CircleMarker }>({});
   const departmentMarkersRef = useRef<L.CircleMarker[]>([]);
+  const linesRef = useRef<L.Polyline[]>([]);
   const departmentLabelsRef = useRef<L.Marker[]>([]);
   const isAnimatingRef = useRef(false); // Track if we're zooming due to selection
 
@@ -153,8 +154,7 @@ const BeneluxMap: React.FC<MapProps> = ({
       map.removeLayer(marker);
     });
     markersRef.current = {};
-
-    // Add markers for all institutions
+    const spreadItems: { marker: L.Marker; base: L.LatLng; count: number }[] = []; institutions
     institutions.forEach((institution) => {
       const count = institution.publications.length;
       const color = datasetFill(institution.publications);
@@ -210,7 +210,48 @@ const BeneluxMap: React.FC<MapProps> = ({
       `, { permanent: false, direction: 'top', offset: [0, -10] });
 
       markersRef.current[`${institution.name}-${institution.city}`] = marker as any;
+      spreadItems.push({ marker, base: L.latLng(institution.coordinates[0], institution.coordinates[1]), count });
     });
+
+    // Nudge overlapping markers apart (in pixels) and draw a thin line back to the true location
+    const MIN_DIST = 44;
+    const applySpread = () => {
+      linesRef.current.forEach(l => map.removeLayer(l));
+      linesRef.current = [];
+      const zoom = map.getZoom();
+      const placed: L.Point[] = [];
+      [...spreadItems].sort((a, b) => b.count - a.count).forEach(item => {
+        const p = map.project(item.base, zoom);
+        const free = (c: L.Point) => placed.every(q => c.distanceTo(q) >= MIN_DIST);
+        let pos = p;
+        for (let ring = 1; !free(pos) && ring <= 8; ring++) {
+          const r = MIN_DIST * ring;
+          const steps = 8 * ring;
+          for (let s = 0; s < steps; s++) {
+            const ang = (2 * Math.PI * s) / steps;
+            const cand = L.point(p.x + r * Math.cos(ang), p.y + r * Math.sin(ang));
+            if (free(cand)) { pos = cand; break; }
+          }
+        }
+        placed.push(pos);
+        if (pos === p) {
+          item.marker.setLatLng(item.base);
+        } else {
+          const ll = map.unproject(pos, zoom);
+          item.marker.setLatLng(ll);
+          linesRef.current.push(
+            L.polyline([item.base, ll], { color: '#555', weight: 1.5, opacity: 0.7, interactive: false }).addTo(map)
+          );
+        }
+      });
+    };
+    applySpread();
+    map.on('zoomend', applySpread);
+    return () => {
+      map.off('zoomend', applySpread);
+      linesRef.current.forEach(l => map.removeLayer(l));
+      linesRef.current = [];
+    };
   }, [institutions, cardActions, onInstitutionClick]);
 
   // Zoom to institution when selected
