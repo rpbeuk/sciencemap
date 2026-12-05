@@ -161,46 +161,46 @@ function AppContent() {
         header={
           <div style={{
             margin: '-16px 0 24px 0',
-            padding: '10px 12px',
-            background: 'white',
-            border: '1px solid #e5e7eb',
-            borderRadius: '8px',
-            fontSize: '12px',
+            paddingBottom: '16px',
+            borderBottom: '1px solid #e5e7eb',
+            fontSize: '13px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '8px',
+            gap: '10px',
           }}>
-            <span style={{ color: '#6b7280', wordBreak: 'break-all' }}>
-              👤 {user.name || user.email} {user.role === 'manager' ? '(manager)' : ''}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ flex: 1, minWidth: 0, fontWeight: 500, color: '#1f2937', wordBreak: 'break-all' }}>
+                👤 {user.name || user.email}
+                <span style={{ color: '#6b7280', fontWeight: 400 }}>
+                  {' · '}{user.role === 'manager' ? 'Manager' : 'Employee'}
+                </span>
+              </span>
+              <button
+                onClick={handleLogout}
+                title="Logout"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  background: 'transparent',
+                  color: '#6b7280',
+                  border: 'none',
+                  padding: '4px',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                <LogOut size={16} />
+              </button>
+            </div>
             <button
               onClick={() => setShowOverview(true)}
               style={{
-                background: '#2563eb', color: 'white', border: 'none', padding: '6px 10px',
-                borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: '600',
+                background: '#f3f4f6', color: '#1f2937', border: 'none', padding: '8px',
+                borderRadius: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: 500, textAlign: 'left',
               }}
             >
-              Visits overview
-            </button>
-            <button
-              onClick={handleLogout}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                background: '#ef4444',
-                color: 'white',
-                border: 'none',
-                padding: '6px 10px',
-                borderRadius: '6px',
-                cursor: 'pointer',
-                fontSize: '12px',
-                fontWeight: '600',
-              }}
-            >
-              <LogOut size={14} />
-              Logout
+              🎯 Visits overview
             </button>
           </div>
         }
