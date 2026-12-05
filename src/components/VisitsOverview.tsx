@@ -171,7 +171,7 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
                     <td style={td}>
                       {a.title}
                       {(done ? a.visit_note : a.flag_note) && (
-                        <div style={{ marginTop: 4, fontStyle: 'italic', color: '#555' }}>📝 {done ? a.visit_note : a.flag_note}</div>
+                        <div style={{ marginTop: 4, color: '#555' }}><strong>NOTES</strong> from {done ? a.completed_by_name : a.flagged_by_name}: <em>{done ? a.visit_note : a.flag_note}</em></div>
                       )}
                     </td>
                     <td style={td}>{a.flagged_by_name} · {formatDateTime(a.flagged_at)}</td>
@@ -202,7 +202,7 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
                 <td style={td}>{h.institution}</td>
                 <td style={td}>
                   {h.title}
-                  {h.note && <div style={{ marginTop: 4, fontStyle: 'italic', color: '#555' }}>📝 {h.note}</div>}
+                  {h.note && <div style={{ marginTop: 4, color: '#555' }}><strong>NOTES</strong> from {h.actor_name}: <em>{h.note}</em></div>}
                 </td>
               </tr>
             ))}
