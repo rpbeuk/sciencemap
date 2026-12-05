@@ -110,7 +110,7 @@ export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
           aria-label="Back"
           style={{
             width: '34px', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: '#ea580c', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer',
+            background: 'white', color: '#111827', border: '1px solid #d1d5db', borderRadius: '6px', cursor: 'pointer',
             fontSize: '20px', fontWeight: 700, lineHeight: 1,
           }}
         >
@@ -124,18 +124,18 @@ export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
         {tabButton('history', 'Full history')}
         <button
           onClick={exportExcel}
-          title="Export to Excel"
+          title="Download as Excel"
           style={{
-            marginLeft: '8px', alignSelf: 'center', display: 'flex', alignItems: 'center', gap: '5px',
-            padding: '4px 8px', background: '#16a34a', color: 'white', border: 'none',
-            borderRadius: '4px', cursor: 'pointer', fontSize: '12px', fontWeight: 700,
+            marginLeft: 'auto', alignSelf: 'center', display: 'flex', alignItems: 'center', gap: '5px',
+            padding: '4px 10px', background: 'white', color: '#4b5563', border: '1px solid #d1d5db',
+            borderRadius: '4px', cursor: 'pointer', fontSize: '12px', fontWeight: 500,
           }}
         >
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <rect x="1" y="1" width="14" height="14" rx="2" fill="white" />
-            <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" />
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="1" y="1" width="14" height="14" rx="2" fill="#16a34a" />
+            <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="white" strokeWidth="2" strokeLinecap="round" />
           </svg>
-          Excel
+          Download Excel
         </button>
       </div>
 
