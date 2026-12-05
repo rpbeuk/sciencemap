@@ -18,7 +18,7 @@ export interface CardAction {
 export interface CardHistoryEntry {
   id: number;
   card_key: string;
-  action: 'flagged' | 'unflagged' | 'completed' | 'reopened';
+  action: 'flagged' | 'unflagged' | 'completed' | 'reopened' | 'note';
   actor_name: string | null;
   note: string | null;
   title: string | null;
