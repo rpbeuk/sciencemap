@@ -1,0 +1,149 @@
+import { useState } from 'react';
+import type { User } from '../utils/authClient';
+import {
+  completeCard,
+  flagCard,
+  formatDateTime,
+  getCardKey,
+  loadCardHistory,
+  reopenCard,
+  unflagCard,
+} from '../utils/cardActions';
+import type { CardAction, CardHistoryEntry } from '../utils/cardActions';
+
+interface Props {
+  pub: any;
+  user: User;
+  action?: CardAction;
+  onChanged: () => Promise<void> | void;
+}
+
+const ACTION_LABELS: Record<string, string> = {
+  flagged: 'Flagged',
+  unflagged: 'Flag removed',
+  completed: 'Visit completed',
+  reopened: 'Reopened',
+};
+
+const buttonStyle = (bg: string): React.CSSProperties => ({
+  padding: '5px 10px',
+  background: bg,
+  color: 'white',
+  border: 'none',
+  borderRadius: '4px',
+  cursor: 'pointer',
+  fontSize: '11px',
+  fontWeight: 600,
+});
+
+export function CardActions({ pub, user, action, onChanged }: Props) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [note, setNote] = useState('');
+  const [history, setHistory] = useState<CardHistoryEntry[] | null>(null);
+  const isManager = user.role === 'manager';
+  const cardKey = getCardKey(pub);
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError('');
+    try {
+      await fn();
+      setNote('');
+      if (history) setHistory(await loadCardHistory(cardKey));
+      await onChanged();
+    } catch (e: any) {
+      setError(e.message || 'Action failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleHistory = async () => {
+    if (history) return setHistory(null);
+    try {
+      setHistory(await loadCardHistory(cardKey));
+    } catch (e: any) {
+      setError(e.message || 'Could not load history');
+    }
+  };
+
+  const info = {
+    cardKey,
+    title: pub.title || '',
+    institution: pub.crm_level_1 || '',
+    department: pub.crm_level_3 || pub.department || '',
+    datasetTag: pub.dataset_tag || '',
+  };
+
+  const showNoteInput = isManager || action?.status === 'flagged';
+
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid #e5e7eb', fontSize: '10px' }}
+    >
+      {action?.status === 'flagged' && (
+        <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: '4px', padding: '6px', marginBottom: '6px' }}>
+          🚩 <strong>Flagged</strong> by {action.flagged_by_name} · {formatDateTime(action.flagged_at)}
+          {action.flag_note && <div style={{ marginTop: '2px' }}>{action.flag_note}</div>}
+        </div>
+      )}
+      {action?.status === 'completed' && (
+        <div style={{ background: '#dcfce7', border: '1px solid #16a34a', borderRadius: '4px', padding: '6px', marginBottom: '6px' }}>
+          ✅ <strong>Visited</strong> by {action.completed_by_name} · {formatDateTime(action.completed_at)}
+          {action.visit_note && <div style={{ marginTop: '2px' }}>{action.visit_note}</div>}
+        </div>
+      )}
+
+      {showNoteInput && (
+        <input
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder={action?.status === 'flagged' ? 'Visit note (optional)' : 'Note (optional)'}
+          style={{ width: '100%', boxSizing: 'border-box', fontSize: '11px', padding: '4px', marginBottom: '6px' }}
+        />
+      )}
+
+      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+        {isManager && !action && (
+          <button disabled={busy} style={buttonStyle('#d97706')} onClick={() => run(() => flagCard(info, note))}>
+            🚩 Flag
+          </button>
+        )}
+        {action?.status === 'flagged' && (
+          <button disabled={busy} style={buttonStyle('#16a34a')} onClick={() => run(() => completeCard(cardKey, note))}>
+            ✓ Mark visited
+          </button>
+        )}
+        {isManager && action?.status === 'flagged' && (
+          <button disabled={busy} style={buttonStyle('#6b7280')} onClick={() => run(() => unflagCard(cardKey, note))}>
+            Remove flag
+          </button>
+        )}
+        {isManager && action?.status === 'completed' && (
+          <button disabled={busy} style={buttonStyle('#2563eb')} onClick={() => run(() => reopenCard(cardKey, note))}>
+            ↺ Reopen
+          </button>
+        )}
+        <button style={buttonStyle('#9ca3af')} onClick={toggleHistory}>
+          {history ? 'Hide history' : 'History'}
+        </button>
+      </div>
+
+      {error && <div style={{ color: '#b91c1c', marginTop: '4px' }}>{error}</div>}
+
+      {history && (
+        <div style={{ marginTop: '6px' }}>
+          {history.length === 0 && <div style={{ color: '#6b7280' }}>No history yet.</div>}
+          {history.map(h => (
+            <div key={h.id} style={{ padding: '3px 0', borderBottom: '1px dotted #e5e7eb' }}>
+              <strong>{ACTION_LABELS[h.action]}</strong> · {h.actor_name} · {formatDateTime(h.created_at)}
+              {h.note && <div style={{ color: '#6b7280' }}>{h.note}</div>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

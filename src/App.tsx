@@ -8,6 +8,10 @@ import type { User } from './utils/authClient';
 import { getCurrentUser, logoutUser } from './utils/authClient';
 import { useData, DataProvider } from './context/DataContext';
 import { LogOut } from 'lucide-react';
+import { CardActions } from './components/CardActions';
+import { VisitsOverview } from './components/VisitsOverview';
+import { getCardKey, loadCardActions } from './utils/cardActions';
+import type { CardAction } from './utils/cardActions';
 
 // Mapping of portfolios to their tags
 const PORTFOLIO_TAGS: Record<string, string[]> = {
@@ -31,7 +35,20 @@ function AppContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedInstitution, setSelectedInstitution] = useState<any>(null);
   const [selectedDepartment, setSelectedDepartment] = useState<any>(null);
-  
+  const [cardActions, setCardActions] = useState<Record<string, CardAction>>({});
+  const [showOverview, setShowOverview] = useState(false);
+
+  const refreshCardActions = async () => {
+    try {
+      setCardActions(await loadCardActions());
+    } catch (e) {
+      console.warn('Could not load card actions:', e);
+    }
+  };
+
+  useEffect(() => {
+    if (user) refreshCardActions();
+  }, [user]);
   const { 
     institutions: supabaseInsts,
     loading: dataLoading,
@@ -155,8 +172,19 @@ function AppContent() {
         fontSize: '12px',
       }}>
         <span style={{ color: '#6b7280' }}>
-          👤 {user.name}
+          👤 {user.name || user.email} {user.role === 'manager' ? '(manager)' : ''}
         </span>
+        {user.role === 'manager' && (
+          <button
+            onClick={() => setShowOverview(true)}
+            style={{
+              background: '#2563eb', color: 'white', border: 'none', padding: '6px 10px',
+              borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: '600',
+            }}
+          >
+            Visits overview
+          </button>
+        )}
         <button
           onClick={handleLogout}
           style={{
@@ -182,6 +210,10 @@ function AppContent() {
       </div>
 
       <FilterPanel onFiltersChange={setFilters} />
+
+      {showOverview && user.role === 'manager' && (
+        <VisitsOverview actions={cardActions} onClose={() => setShowOverview(false)} />
+      )}
       
       <div style={{ 
         flex: 1,
@@ -373,6 +405,13 @@ function AppContent() {
                         </div>
                       )}
                     </div>
+
+                    <CardActions
+                      pub={pub}
+                      user={user}
+                      action={cardActions[getCardKey(pub)]}
+                      onChanged={refreshCardActions}
+                    />
                   </div>
                 ))}
               </div>

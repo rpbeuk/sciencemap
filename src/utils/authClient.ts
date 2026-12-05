@@ -5,6 +5,21 @@ export interface User {
   email: string;
   name?: string;
   createdAt?: string;
+  role?: 'manager' | 'employee';
+}
+
+// Role is for showing/hiding buttons only; Supabase enforces it on the server
+async function fetchRole(userId: string): Promise<'manager' | 'employee'> {
+  try {
+    const { data } = await supabase
+      .from('sciencemap_user_roles')
+      .select('role')
+      .eq('user_id', userId)
+      .maybeSingle();
+    return data?.role === 'manager' ? 'manager' : 'employee';
+  } catch {
+    return 'employee';
+  }
 }
 
 export async function loginUser(email: string, password: string): Promise<{ success: boolean; user?: User; error?: string }> {
@@ -28,6 +43,7 @@ export async function loginUser(email: string, password: string): Promise<{ succ
       email: authData.user.email || '',
       name: authData.user.user_metadata?.name,
       createdAt: authData.user.created_at,
+      role: await fetchRole(authData.user.id),
     };
 
     // Supabase stores session automatically, but also cache in localStorage for quick access
@@ -51,6 +67,7 @@ export async function getCurrentUser(): Promise<User | null> {
         email: sessionData.session.user.email || '',
         name: sessionData.session.user.user_metadata?.name,
         createdAt: sessionData.session.user.created_at,
+        role: await fetchRole(sessionData.session.user.id),
       };
       return user;
     }

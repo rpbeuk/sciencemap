@@ -68,6 +68,7 @@ export interface Publication {
   zipcode?: number;
   dataset_tag?: string;
   tags?: string[];
+  doi?: string;
 }
 
 export interface Department {
@@ -190,6 +191,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             crm_level_3: pub.crm_level_3 || crmMappings[pub.pmid] || 'General',
             tags: pub.tags || [],
             dataset_tag: pub.dataset_tag,
+            doi: pub.doi || undefined,
           };
           location.publications.push(publication);
         });
