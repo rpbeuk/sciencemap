@@ -398,51 +398,37 @@ function AppContent() {
                       onChanged={refreshCardActions}
                     />
                     {/* Paper Title - Always Visible */}
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', margin: '0 0 12px 0' }}>
-                    <h4 style={{ 
-                      margin: 0, 
-                      flex: 1,
-                      paddingLeft: cardActions[getCardKey(pub)] ? '40px' : 0,
-                      fontSize: '11px', 
-                      fontWeight: '600', 
-                      lineHeight: '1.4',
-                      color: '#ea580c',
-                    }}>
-                      {pub.title}
-                    </h4>
                     {(() => {
                       const doi = pub.doi ? String(pub.doi).trim() : '';
                       const url = doi
                         ? (/^https?:\/\//i.test(doi) ? doi : `https://doi.org/${doi.replace(/^doi:\s*/i, '')}`)
                         : (pub.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pub.pmid}/` : '');
-                      if (!url) return null;
                       return (
-                        <a
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          title="Open original article"
-                          onClick={(e) => e.stopPropagation()}
-                          style={{
-                            flexShrink: 0,
-                            width: '20px',
-                            height: '20px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            borderRadius: '4px',
-                            background: '#fff7ed',
-                            color: '#ea580c',
-                            textDecoration: 'none',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                          }}
-                        >
-                          ↗
-                        </a>
+                        <h4 style={{ 
+                          margin: '0 0 12px 0', 
+                          paddingLeft: cardActions[getCardKey(pub)] ? '40px' : 0,
+                          fontSize: '11px', 
+                          fontWeight: '600', 
+                          lineHeight: '1.4',
+                          color: '#ea580c',
+                        }}>
+                          {url ? (
+                            <a
+                              href={url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Open original article"
+                              onClick={(e) => e.stopPropagation()}
+                              style={{ color: 'inherit', textDecoration: 'none' }}
+                              onMouseEnter={(e) => { e.currentTarget.style.textDecoration = 'underline'; }}
+                              onMouseLeave={(e) => { e.currentTarget.style.textDecoration = 'none'; }}
+                            >
+                              {pub.title}
+                            </a>
+                          ) : pub.title}
+                        </h4>
                       );
                     })()}
-                    </div>
 
                     {/* Properties - Always Visible */}
                     <div style={{ fontSize: '10px', color: '#666', lineHeight: '1.35', flex: 1 }}>
