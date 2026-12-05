@@ -219,6 +219,10 @@ const BeneluxMap: React.FC<MapProps> = ({
       linesRef.current.forEach(l => map.removeLayer(l));
       linesRef.current = [];
       const zoom = map.getZoom();
+      if (zoom < 8) {
+        spreadItems.forEach(item => item.marker.setLatLng(item.base));
+        return;
+      }
       const placed: L.Point[] = [];
       [...spreadItems].sort((a, b) => b.count - a.count).forEach(item => {
         const p = map.project(item.base, zoom);
