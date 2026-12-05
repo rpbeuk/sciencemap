@@ -378,7 +378,7 @@ function AppContent() {
                       fontSize: '11px', 
                       fontWeight: '600', 
                       lineHeight: '1.4',
-                      color: '#1f2937',
+                      color: '#ea580c',
                     }}>
                       {pub.title}
                     </h4>
