@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { User } from '../utils/authClient';
 import {
   addNote,
@@ -154,8 +154,17 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [history, setHistory] = useState<CardHistoryEntry[] | null>(null);
+  const [hasHistory, setHasHistory] = useState(false);
   const isManager = user.role === 'manager';
   const cardKey = getCardKey(pub);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCardHistory(cardKey)
+      .then(h => { if (!cancelled) setHasHistory(h.length > 0); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [cardKey, action?.status]);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -235,9 +244,11 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
             💾 Save note
           </button>
         )}
-        <button style={buttonStyle('#9ca3af')} onClick={toggleHistory}>
-          {history ? 'Hide history' : 'History'}
-        </button>
+        {(hasHistory || history) && (
+          <button style={buttonStyle('#9ca3af')} onClick={toggleHistory}>
+            {history ? 'Hide history' : 'History'}
+          </button>
+        )}
       </div>
 
       {error && <div style={{ color: '#b91c1c', marginTop: '4px' }}>{error}</div>}
