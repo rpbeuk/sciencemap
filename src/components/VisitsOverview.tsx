@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import writeExcelFile from 'write-excel-file/browser';
 import { formatDateTime, loadCardHistory } from '../utils/cardActions';
 import { ActionIcon } from './CardActions';
+import { cleanDepartmentName } from '../context/DataContext';
 import type { CardAction, CardHistoryEntry } from '../utils/cardActions';
 
 interface Props {
@@ -72,7 +73,7 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
         head(['Status', 'Institution', 'Department', 'Dataset', 'Publication', 'Flagged by', 'Flagged at', 'Completed by', 'Completed at', 'Note']),
         ...rows.map(a => [
           a.status === 'completed' ? 'Completed' : 'Open',
-          cell(a.institution), cell(a.department),
+          cell(a.institution), cell(cleanDepartmentName(a.department || '')),
           cell(DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag), cell(a.title),
           cell(a.flagged_by_name), cell(a.flagged_at ? formatDateTime(a.flagged_at) : ''),
           cell(a.completed_by_name), cell(a.completed_at ? formatDateTime(a.completed_at) : ''),
@@ -166,7 +167,7 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
                   <tr key={a.card_key} onClick={() => onOpenCard(a.card_key)} title="Go to card" style={{ background: done ? '#f0fdf4' : '#fff7ed', cursor: 'pointer' }}>
                     <td style={{ ...td, whiteSpace: 'nowrap' }}>{done ? '✓ Completed' : '🎯 Open'}</td>
                     <td style={td}>{a.institution}</td>
-                    <td style={td}>{a.department}</td>
+                    <td style={td}>{cleanDepartmentName(a.department || '')}</td>
                     <td style={td}>{DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag}</td>
                     <td style={td}>
                       {a.title}

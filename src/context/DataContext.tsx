@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+﻿import type { ReactNode } from 'react';
 import { createContext, useContext, useState, useEffect } from 'react';
 import { getPublications, type Publication as SupabasePublication } from '../utils/supabaseClient';
 
@@ -44,6 +44,12 @@ const getCoordinatesForZipcodeAndCountry = (zipcode: string, country: string, db
   
   // Final fallback: return Benelux center
   return [51.5, 4.75];
+};
+
+// Strip a leading "Department of/for (the)" so only the essential words remain
+export const cleanDepartmentName = (name: string): string => {
+  const cleaned = name.replace(/^\s*(department|dept\.?)\s+(of|for)\s+(the\s+)?/i, '').trim();
+  return cleaned ? cleaned.charAt(0).toUpperCase() + cleaned.slice(1) : name;
 };
 
 export interface Publication {
@@ -231,7 +237,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           const deptMap = new Map<string, Publication[]>();
           
           location.publications.forEach(pub => {
-            const dept = pub.department || 'General';
+            const dept = cleanDepartmentName(pub.department || 'General');
             if (!deptMap.has(dept)) {
               deptMap.set(dept, []);
             }
@@ -296,7 +302,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           // Aggregate by department
           const deptMap = new Map<string, Publication[]>();
           publications.forEach(pub => {
-            const dept = pub.department || 'General';
+            const dept = cleanDepartmentName(pub.department || 'General');
             if (!deptMap.has(dept)) {
               deptMap.set(dept, []);
             }
@@ -403,7 +409,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           const deptMap = new Map<string, Publication[]>();
           
           inst.publications.forEach(pub => {
-            const dept = pub.department || 'General';
+            const dept = cleanDepartmentName(pub.department || 'General');
             if (!deptMap.has(dept)) {
               deptMap.set(dept, []);
             }
