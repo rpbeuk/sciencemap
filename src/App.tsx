@@ -337,7 +337,7 @@ function AppContent() {
                 {activeDepartment.name}
               </h3>
 
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', paddingBottom: '24px' }}>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-start', paddingBottom: '24px' }}>
                 {[...activeDepartment.publications].reverse().map((pub: any, idx: number) => (
                   <div 
                     key={idx}
@@ -348,7 +348,7 @@ function AppContent() {
                       border: '1px solid #e5e7eb',
                       borderRadius: '8px',
                       padding: '12px',
-                      minHeight: '400px',
+                      minHeight: propertyRows.some(([, get]) => get(pub)) ? '400px' : undefined,
                       display: 'flex',
                       flexDirection: 'column',
                       cursor: 'pointer',
