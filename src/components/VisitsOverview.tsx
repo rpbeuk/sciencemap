@@ -7,6 +7,7 @@ import type { CardAction, CardHistoryEntry } from '../utils/cardActions';
 interface Props {
   actions: Record<string, CardAction>;
   visibleKeys: Set<string>;
+  onOpenCard: (cardKey: string) => void;
   onClose: () => void;
 }
 
@@ -21,7 +22,7 @@ const DATASET_LABELS: Record<string, string> = {
 const th: React.CSSProperties = { textAlign: 'left', padding: '8px', borderBottom: '2px solid #e5e7eb', fontSize: '12px' };
 const td: React.CSSProperties = { padding: '8px', borderBottom: '1px solid #f3f4f6', fontSize: '12px', verticalAlign: 'top' };
 
-export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
+export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Props) {
   const [tab, setTab] = useState<Tab>('visits');
   const [allHistory, setHistory] = useState<CardHistoryEntry[]>([]);
   const history = allHistory.filter(h => visibleKeys.has(h.card_key));
@@ -162,7 +163,7 @@ export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
               {rows.map(a => {
                 const done = a.status === 'completed';
                 return (
-                  <tr key={a.card_key} style={{ background: done ? '#f0fdf4' : '#fff7ed' }}>
+                  <tr key={a.card_key} onClick={() => onOpenCard(a.card_key)} title="Go to card" style={{ background: done ? '#f0fdf4' : '#fff7ed', cursor: 'pointer' }}>
                     <td style={{ ...td, whiteSpace: 'nowrap' }}>{done ? '✓ Completed' : '🎯 Open'}</td>
                     <td style={td}>{a.institution}</td>
                     <td style={td}>{a.department}</td>
@@ -190,7 +191,7 @@ export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
           </thead>
           <tbody>
             {history.map(h => (
-              <tr key={h.id}>
+              <tr key={h.id} onClick={() => onOpenCard(h.card_key)} title="Go to card" style={{ cursor: 'pointer' }}>
                 <td style={td}>{formatDateTime(h.created_at)}</td>
                 <td style={td}><ActionIcon action={h.action} /> {h.action}</td>
                 <td style={td}>{h.actor_name}</td>

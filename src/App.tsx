@@ -37,6 +37,31 @@ function AppContent() {
   const [selectedDepartment, setSelectedDepartment] = useState<any>(null);
   const [cardActions, setCardActions] = useState<Record<string, CardAction>>({});
   const [showOverview, setShowOverview] = useState(false);
+  const [scrollToKey, setScrollToKey] = useState<string | null>(null);
+
+  const openCard = (key: string) => {
+    for (const inst of filteredInstitutions) {
+      const dept = inst.departments.find((d: any) => d.publications.some((p: any) => getCardKey(p) === key));
+      if (dept) {
+        setSelectedInstitution(inst);
+        setSelectedDepartment(dept);
+        setShowOverview(false);
+        setScrollToKey(key);
+        return;
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!scrollToKey || !activeDepartment) return;
+    const el = document.querySelector<HTMLElement>(`[data-card-key="${CSS.escape(scrollToKey)}"]`);
+    if (el) {
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.style.outline = '3px solid #ea580c';
+      setTimeout(() => { el.style.outline = ''; }, 2500);
+    }
+    setScrollToKey(null);
+  });
 
   const refreshCardActions = async () => {
     try {
@@ -222,7 +247,7 @@ function AppContent() {
       />
 
       {showOverview && (
-        <VisitsOverview actions={cardActions} visibleKeys={visibleCardKeys} onClose={() => setShowOverview(false)} />
+        <VisitsOverview actions={cardActions} visibleKeys={visibleCardKeys} onOpenCard={openCard} onClose={() => setShowOverview(false)} />
       )}
       
       <div style={{ 
@@ -341,6 +366,7 @@ function AppContent() {
                 {[...activeDepartment.publications].reverse().map((pub: any, idx: number) => (
                   <div 
                     key={idx}
+                    data-card-key={getCardKey(pub)}
                     className="publication-card"
                     style={{
                       flex: '0 0 calc(25% - 9px)',
