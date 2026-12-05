@@ -173,17 +173,15 @@ function AppContent() {
             <span style={{ color: '#6b7280', wordBreak: 'break-all' }}>
               👤 {user.name || user.email} {user.role === 'manager' ? '(manager)' : ''}
             </span>
-            {user.role === 'manager' && (
-              <button
-                onClick={() => setShowOverview(true)}
-                style={{
-                  background: '#2563eb', color: 'white', border: 'none', padding: '6px 10px',
-                  borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: '600',
-                }}
-              >
-                Visits overview
-              </button>
-            )}
+            <button
+              onClick={() => setShowOverview(true)}
+              style={{
+                background: '#2563eb', color: 'white', border: 'none', padding: '6px 10px',
+                borderRadius: '6px', cursor: 'pointer', fontSize: '12px', fontWeight: '600',
+              }}
+            >
+              Visits overview
+            </button>
             <button
               onClick={handleLogout}
               style={{
@@ -208,7 +206,7 @@ function AppContent() {
         }
       />
 
-      {showOverview && user.role === 'manager' && (
+      {showOverview && (
         <VisitsOverview actions={cardActions} onClose={() => setShowOverview(false)} />
       )}
       

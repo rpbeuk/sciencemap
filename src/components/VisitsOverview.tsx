@@ -7,7 +7,7 @@ interface Props {
   onClose: () => void;
 }
 
-type Tab = 'completed' | 'open' | 'history';
+type Tab = 'visits' | 'history';
 
 const DATASET_LABELS: Record<string, string> = {
   'tissue-digestion': 'Tissue Digestion',
@@ -19,7 +19,7 @@ const th: React.CSSProperties = { textAlign: 'left', padding: '8px', borderBotto
 const td: React.CSSProperties = { padding: '8px', borderBottom: '1px solid #f3f4f6', fontSize: '12px', verticalAlign: 'top' };
 
 export function VisitsOverview({ actions, onClose }: Props) {
-  const [tab, setTab] = useState<Tab>('completed');
+  const [tab, setTab] = useState<Tab>('visits');
   const [history, setHistory] = useState<CardHistoryEntry[]>([]);
   const [employee, setEmployee] = useState('');
   const [error, setError] = useState('');
@@ -38,6 +38,7 @@ export function VisitsOverview({ actions, onClose }: Props) {
 
   const employees = Array.from(new Set(completed.map(a => a.completed_by_name || ''))).filter(Boolean).sort();
   const visibleCompleted = employee ? completed.filter(a => a.completed_by_name === employee) : completed;
+  const rows = [...open, ...visibleCompleted];
 
   const tabButton = (id: Tab, label: string) => (
     <button
@@ -71,17 +72,16 @@ export function VisitsOverview({ actions, onClose }: Props) {
       </div>
 
       <div style={{ margin: '12px 0', display: 'flex', gap: '4px', borderBottom: '1px solid #e5e7eb' }}>
-        {tabButton('completed', `Completed visits (${completed.length})`)}
-        {tabButton('open', `Open flags (${open.length})`)}
+        {tabButton('visits', `Visits (${open.length} open · ${completed.length} completed)`)}
         {tabButton('history', 'Full history')}
       </div>
 
       {error && <div style={{ color: '#b91c1c' }}>{error}</div>}
 
-      {tab === 'completed' && (
+      {tab === 'visits' && (
         <>
           <div style={{ marginBottom: '8px', fontSize: '12px' }}>
-            Employee:{' '}
+            Employee (completed):{' '}
             <select value={employee} onChange={e => setEmployee(e.target.value)}>
               <option value="">All</option>
               {employees.map(n => <option key={n} value={n}>{n}</option>)}
@@ -90,53 +90,31 @@ export function VisitsOverview({ actions, onClose }: Props) {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={th}>Completed</th><th style={th}>Employee</th><th style={th}>Institution</th>
-                <th style={th}>Department</th><th style={th}>Dataset</th><th style={th}>Publication</th>
-                <th style={th}>Flagged by</th><th style={th}>Note</th>
+                <th style={th}>Status</th><th style={th}>Institution</th><th style={th}>Department</th>
+                <th style={th}>Dataset</th><th style={th}>Publication</th><th style={th}>Flagged by</th>
+                <th style={th}>Completed by</th><th style={th}>Note</th>
               </tr>
             </thead>
             <tbody>
-              {visibleCompleted.map(a => (
-                <tr key={a.card_key}>
-                  <td style={td}>{formatDateTime(a.completed_at)}</td>
-                  <td style={td}>{a.completed_by_name}</td>
-                  <td style={td}>{a.institution}</td>
-                  <td style={td}>{a.department}</td>
-                  <td style={td}>{DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag}</td>
-                  <td style={td}>{a.title}</td>
-                  <td style={td}>{a.flagged_by_name} · {formatDateTime(a.flagged_at)}</td>
-                  <td style={td}>{a.visit_note}</td>
-                </tr>
-              ))}
-              {visibleCompleted.length === 0 && <tr><td style={td} colSpan={8}>No completed visits yet.</td></tr>}
+              {rows.map(a => {
+                const done = a.status === 'completed';
+                return (
+                  <tr key={a.card_key} style={{ background: done ? '#f0fdf4' : '#fff7ed' }}>
+                    <td style={td}>{done ? '✓ Completed' : '🎯 Open'}</td>
+                    <td style={td}>{a.institution}</td>
+                    <td style={td}>{a.department}</td>
+                    <td style={td}>{DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag}</td>
+                    <td style={td}>{a.title}</td>
+                    <td style={td}>{a.flagged_by_name} · {formatDateTime(a.flagged_at)}</td>
+                    <td style={td}>{done ? `${a.completed_by_name} · ${formatDateTime(a.completed_at)}` : ''}</td>
+                    <td style={td}>{done ? a.visit_note : a.flag_note}</td>
+                  </tr>
+                );
+              })}
+              {rows.length === 0 && <tr><td style={td} colSpan={8}>No flagged visits yet.</td></tr>}
             </tbody>
           </table>
         </>
-      )}
-
-      {tab === 'open' && (
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr>
-              <th style={th}>Flagged</th><th style={th}>Flagged by</th><th style={th}>Institution</th>
-              <th style={th}>Department</th><th style={th}>Dataset</th><th style={th}>Publication</th><th style={th}>Note</th>
-            </tr>
-          </thead>
-          <tbody>
-            {open.map(a => (
-              <tr key={a.card_key}>
-                <td style={td}>{formatDateTime(a.flagged_at)}</td>
-                <td style={td}>{a.flagged_by_name}</td>
-                <td style={td}>{a.institution}</td>
-                <td style={td}>{a.department}</td>
-                <td style={td}>{DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag}</td>
-                <td style={td}>{a.title}</td>
-                <td style={td}>{a.flag_note}</td>
-              </tr>
-            ))}
-            {open.length === 0 && <tr><td style={td} colSpan={7}>No open flags.</td></tr>}
-          </tbody>
-        </table>
       )}
 
       {tab === 'history' && (
