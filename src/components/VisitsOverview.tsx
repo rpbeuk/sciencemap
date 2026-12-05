@@ -110,7 +110,7 @@ export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
           aria-label="Back"
           style={{
             width: '34px', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'white', color: '#111827', border: '1px solid #d1d5db', borderRadius: '6px', cursor: 'pointer',
+            background: 'white', color: '#111827', border: 'none', borderRadius: '6px', cursor: 'pointer',
             fontSize: '20px', fontWeight: 700, lineHeight: 1,
           }}
         >
