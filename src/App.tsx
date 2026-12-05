@@ -362,7 +362,7 @@ function AppContent() {
                 {activeDepartment.name}
               </h3>
 
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-start', paddingBottom: '24px' }}>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'stretch', paddingBottom: '24px' }}>
                 {[...activeDepartment.publications].reverse().map((pub: any, idx: number) => (
                   <div 
                     key={idx}
