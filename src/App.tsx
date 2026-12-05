@@ -235,6 +235,7 @@ function AppContent() {
           <div style={{ flex: 1 }}>
             <BeneluxMap
               institutions={filteredInstitutions}
+              cardActions={cardActions}
               selectedInstitution={activeInstitution}
               selectedDepartment={activeDepartment}
               onInstitutionClick={setSelectedInstitution}

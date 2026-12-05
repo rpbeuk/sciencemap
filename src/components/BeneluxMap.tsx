@@ -2,9 +2,12 @@ import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Institution } from '../context/DataContext';
+import { getCardKey } from '../utils/cardActions';
+import type { CardAction } from '../utils/cardActions';
 
 interface MapProps {
   institutions: Institution[];
+  cardActions?: Record<string, CardAction>;
   selectedInstitution: Institution | null;
   selectedDepartment: any | null;
   onInstitutionClick: (inst: Institution) => void;
@@ -38,9 +41,27 @@ const datasetFill = (pubs: any[]): string => {
   return `conic-gradient(${stops.join(', ')})`;
 };
 
+const RING_OPEN = '#f97316';
+const RING_DONE = '#16a34a';
+
+// Orange ring: at least one flagged (open) target. Green ring: flagged and all visited.
+const ringStyle = (pubs: any[], actions: Record<string, CardAction>): string => {
+  let open = 0;
+  let done = 0;
+  pubs.forEach(p => {
+    const a = actions[getCardKey(p)];
+    if (a?.status === 'flagged') open++;
+    else if (a?.status === 'completed') done++;
+  });
+  if (open > 0) return `4px solid ${RING_OPEN}`;
+  if (done > 0) return `4px solid ${RING_DONE}`;
+  return '2px solid #000';
+};
+
 const BeneluxMap: React.FC<MapProps> = ({
   institutions,
   selectedInstitution,
+  cardActions = {},
   onInstitutionClick,
   onDepartmentClick,
 }) => {
@@ -149,8 +170,8 @@ const BeneluxMap: React.FC<MapProps> = ({
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 2px solid #000;
-            color: #000;
+            border: ${ringStyle(institution.publications, cardActions)};
+            box-sizing: border-box;
             text-shadow: 0 0 3px #fff, 0 0 3px #fff;
             font-weight: bold;
             font-size: 14px;
@@ -190,7 +211,7 @@ const BeneluxMap: React.FC<MapProps> = ({
 
       markersRef.current[`${institution.name}-${institution.city}`] = marker as any;
     });
-  }, [institutions, onInstitutionClick]);
+  }, [institutions, cardActions, onInstitutionClick]);
 
   // Zoom to institution when selected
   useEffect(() => {
@@ -320,7 +341,7 @@ const BeneluxMap: React.FC<MapProps> = ({
       const deptIcon = L.divIcon({
         html: `
           <div style="display: flex; align-items: center; gap: 0; margin: 0; padding: 0; position: relative;">
-            <div style="background: ${datasetFill(dept.publications)}; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #000; color: #000; text-shadow: 0 0 3px #fff, 0 0 3px #fff; font-weight: bold; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); font-family: Arial, sans-serif; flex-shrink: 0; z-index: 2;">${pubCount}</div>
+            <div style="background: ${datasetFill(dept.publications)}; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: ${ringStyle(dept.publications, cardActions)}; box-sizing: border-box; color: #000; text-shadow: 0 0 3px #fff, 0 0 3px #fff; font-weight: bold; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); font-family: Arial, sans-serif; flex-shrink: 0; z-index: 2;">${pubCount}</div>
             <div style="background-color: white; padding: 6px 14px; border-radius: 8px; color: black; font-weight: normal; font-size: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); font-family: Arial, sans-serif; white-space: nowrap; margin-left: ${overlapOffset}px; z-index: 1;">${deptName}</div>
           </div>
         `,
@@ -350,7 +371,7 @@ const BeneluxMap: React.FC<MapProps> = ({
       
       departmentMarkersRef.current.push(deptMarker as any);
     });
-  }, [selectedInstitution, onDepartmentClick]);
+  }, [selectedInstitution, cardActions, onDepartmentClick]);
 
   return (
     <div 
