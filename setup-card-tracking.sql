@@ -145,13 +145,13 @@ begin
           r.title, r.institution, r.department, r.dataset_tag);
 end $$;
 
--- Manager only: reopen a completed card (back to flagged)
+-- Any logged-in user: reopen a completed card (back to flagged). History is kept.
 create or replace function public.sciencemap_reopen_card(p_card_key text, p_note text default null)
 returns void language plpgsql security definer set search_path = public as $$
 declare r public.sciencemap_card_actions;
 begin
-  if auth.uid() is null or not public.sciencemap_is_manager() then
-    raise exception 'Only managers can reopen cards';
+  if auth.uid() is null then
+    raise exception 'Not logged in';
   end if;
   select * into r from public.sciencemap_card_actions where card_key = p_card_key for update;
   if not found or r.status <> 'completed' then

@@ -345,7 +345,11 @@ function AppContent() {
                       (e.currentTarget as HTMLElement).style.transform = 'translateY(0)';
                     }}
                   >
-                    <CardStatusBadge action={cardActions[getCardKey(pub)]} />
+                    <CardStatusBadge
+                      action={cardActions[getCardKey(pub)]}
+                      cardKey={getCardKey(pub)}
+                      onChanged={refreshCardActions}
+                    />
                     {/* Paper Title - Always Visible */}
                     <h4 style={{ 
                       margin: '0 0 12px 0', 
@@ -408,12 +412,14 @@ function AppContent() {
                       )}
                     </div>
 
+                    {user.role === 'manager' && (
                     <CardActions
                       pub={pub}
                       user={user}
                       action={cardActions[getCardKey(pub)]}
                       onChanged={refreshCardActions}
                     />
+                    )}
                   </div>
                 ))}
               </div>

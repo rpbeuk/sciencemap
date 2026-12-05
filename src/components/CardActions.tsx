@@ -36,10 +36,26 @@ const buttonStyle = (bg: string): React.CSSProperties => ({
   fontWeight: 600,
 });
 
-export function CardStatusBadge({ action }: { action?: CardAction }) {
+export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardAction; cardKey: string; onChanged: () => Promise<void> | void }) {
   const [hover, setHover] = useState(false);
+  const [busy, setBusy] = useState(false);
   if (!action) return null;
   const done = action.status === 'completed';
+
+  const toggle = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (busy) return;
+    setBusy(true);
+    try {
+      await (done ? reopenCard(cardKey) : completeCard(cardKey));
+      await onChanged();
+    } catch (err: any) {
+      alert(err.message || 'Action failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div
       onClick={(e) => e.stopPropagation()}
@@ -48,6 +64,7 @@ export function CardStatusBadge({ action }: { action?: CardAction }) {
       style={{ position: 'absolute', top: '8px', left: '8px', zIndex: 5 }}
     >
       <div
+        onClick={toggle}
         style={{
           width: '22px',
           height: '22px',
@@ -60,7 +77,8 @@ export function CardStatusBadge({ action }: { action?: CardAction }) {
           fontSize: '13px',
           fontWeight: 700,
           color: '#fff',
-          cursor: 'help',
+          cursor: busy ? 'wait' : 'pointer',
+          opacity: busy ? 0.6 : 1,
         }}
       >
         {done ? '✓' : '🎯'}
@@ -95,6 +113,9 @@ export function CardStatusBadge({ action }: { action?: CardAction }) {
               {action.visit_note && <div style={{ opacity: 0.8 }}>{action.visit_note}</div>}
             </div>
           )}
+          <div style={{ marginTop: '6px', opacity: 0.7, fontStyle: 'italic' }}>
+            {done ? 'Click to set back to open' : 'Click to mark as visited'}
+          </div>
         </div>
       )}
     </div>
