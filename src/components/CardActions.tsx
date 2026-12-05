@@ -27,6 +27,14 @@ const ACTION_LABELS: Record<string, string> = {
   note: 'Note',
 };
 
+export const ACTION_ICONS: Record<string, string> = {
+  flagged: '🎯',
+  unflagged: '🚫',
+  completed: '✅',
+  reopened: '🎯',
+  note: '📝',
+};
+
 const buttonStyle = (bg: string): React.CSSProperties => ({
   padding: '5px 10px',
   background: bg,
@@ -234,7 +242,7 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
           {history.length === 0 && <div style={{ color: '#6b7280' }}>No history yet.</div>}
           {history.map(h => (
             <div key={h.id} style={{ padding: '3px 0', borderBottom: '1px dotted #e5e7eb' }}>
-              <strong>{ACTION_LABELS[h.action]}</strong> · {h.actor_name} · {formatDateTime(h.created_at)}
+              <span style={{ marginRight: '4px' }}>{ACTION_ICONS[h.action]}</span><strong>{ACTION_LABELS[h.action]}</strong> · {h.actor_name} · {formatDateTime(h.created_at)}
               {h.note && <div style={{ color: '#6b7280' }}>{h.note}</div>}
             </div>
           ))}
