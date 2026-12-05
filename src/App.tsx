@@ -8,7 +8,7 @@ import type { User } from './utils/authClient';
 import { getCurrentUser, logoutUser } from './utils/authClient';
 import { useData, DataProvider } from './context/DataContext';
 import { LogOut } from 'lucide-react';
-import { CardActions } from './components/CardActions';
+import { CardActions, CardStatusBadge } from './components/CardActions';
 import { VisitsOverview } from './components/VisitsOverview';
 import { getCardKey, loadCardActions } from './utils/cardActions';
 import type { CardAction } from './utils/cardActions';
@@ -345,9 +345,11 @@ function AppContent() {
                       (e.currentTarget as HTMLElement).style.transform = 'translateY(0)';
                     }}
                   >
+                    <CardStatusBadge action={cardActions[getCardKey(pub)]} />
                     {/* Paper Title - Always Visible */}
                     <h4 style={{ 
                       margin: '0 0 12px 0', 
+                      paddingLeft: cardActions[getCardKey(pub)] ? '28px' : 0,
                       fontSize: '11px', 
                       fontWeight: '600', 
                       lineHeight: '1.4',

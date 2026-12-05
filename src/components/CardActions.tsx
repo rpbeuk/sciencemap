@@ -36,6 +36,71 @@ const buttonStyle = (bg: string): React.CSSProperties => ({
   fontWeight: 600,
 });
 
+export function CardStatusBadge({ action }: { action?: CardAction }) {
+  const [hover, setHover] = useState(false);
+  if (!action) return null;
+  const done = action.status === 'completed';
+  return (
+    <div
+      onClick={(e) => e.stopPropagation()}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={{ position: 'absolute', top: '8px', left: '8px', zIndex: 5 }}
+    >
+      <div
+        style={{
+          width: '22px',
+          height: '22px',
+          borderRadius: '50%',
+          background: done ? '#16a34a' : '#fff',
+          border: `1px solid ${done ? '#16a34a' : '#d1d5db'}`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: '13px',
+          fontWeight: 700,
+          color: '#fff',
+          cursor: 'help',
+        }}
+      >
+        {done ? '✓' : '🎯'}
+      </div>
+      {hover && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '26px',
+            left: 0,
+            width: '200px',
+            background: '#1f2937',
+            color: '#fff',
+            borderRadius: '6px',
+            padding: '8px',
+            fontSize: '10px',
+            lineHeight: 1.5,
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+          }}
+        >
+          <div>
+            <strong>Flagged</strong> by {action.flagged_by_name}
+            <br />
+            {formatDateTime(action.flagged_at)}
+            {action.flag_note && <div style={{ opacity: 0.8 }}>{action.flag_note}</div>}
+          </div>
+          {done && (
+            <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px solid #4b5563' }}>
+              <strong>Visited</strong> by {action.completed_by_name}
+              <br />
+              {formatDateTime(action.completed_at)}
+              {action.visit_note && <div style={{ opacity: 0.8 }}>{action.visit_note}</div>}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function CardActions({ pub, user, action, onChanged }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -83,19 +148,6 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
       onClick={(e) => e.stopPropagation()}
       style={{ marginTop: '10px', paddingTop: '8px', borderTop: '1px solid #e5e7eb', fontSize: '10px' }}
     >
-      {action?.status === 'flagged' && (
-        <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: '4px', padding: '6px', marginBottom: '6px' }}>
-          🚩 <strong>Flagged</strong> by {action.flagged_by_name} · {formatDateTime(action.flagged_at)}
-          {action.flag_note && <div style={{ marginTop: '2px' }}>{action.flag_note}</div>}
-        </div>
-      )}
-      {action?.status === 'completed' && (
-        <div style={{ background: '#dcfce7', border: '1px solid #16a34a', borderRadius: '4px', padding: '6px', marginBottom: '6px' }}>
-          ✅ <strong>Visited</strong> by {action.completed_by_name} · {formatDateTime(action.completed_at)}
-          {action.visit_note && <div style={{ marginTop: '2px' }}>{action.visit_note}</div>}
-        </div>
-      )}
-
       {showNoteInput && (
         <input
           value={note}
