@@ -293,7 +293,7 @@ function AppContent() {
               top: 0,
               right: 0,
               bottom: 0,
-              left: 0,
+              left: '280px',
               backgroundColor: 'white',
               overflowY: 'auto',
               overflowX: 'hidden',
