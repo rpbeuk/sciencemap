@@ -103,14 +103,20 @@ export function VisitsOverview({ actions, visibleKeys, onClose }: Props) {
       position: 'fixed', inset: 0, background: 'white', zIndex: 2000, overflowY: 'auto',
       padding: '16px 24px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h2 style={{ margin: 0 }}>Visits overview</h2>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <button
           onClick={onClose}
-          style={{ padding: '6px 12px', background: '#ea580c', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}
+          title="Back"
+          aria-label="Back"
+          style={{
+            width: '34px', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: '#ea580c', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer',
+            fontSize: '20px', fontWeight: 700, lineHeight: 1,
+          }}
         >
-          ✕ Close
+          ←
         </button>
+        <h2 style={{ margin: 0 }}>Visits overview</h2>
       </div>
 
       <div style={{ margin: '12px 0', display: 'flex', gap: '4px', borderBottom: '1px solid #e5e7eb' }}>
