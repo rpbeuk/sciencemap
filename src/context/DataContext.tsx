@@ -69,7 +69,36 @@ export interface Publication {
   dataset_tag?: string;
   tags?: string[];
   doi?: string;
+  details?: Record<string, string>;
 }
+
+const DETAIL_FIELDS: [string, string][] = [
+  ['sample_species', 'Species'],
+  ['sample_type', 'Starting sample'],
+  ['blood_product', 'Blood product'],
+  ['sample_state', 'Sample state'],
+  ['research_stage', 'Research stage'],
+  ['enzymes', 'Enzymes'],
+  ['cell_selection_method', 'Cell selection'],
+  ['instrument', 'Instrument'],
+  ['miltenyi_product', 'Miltenyi product'],
+  ['cytokines', 'Cytokines'],
+  ['culture_medium', 'Culture medium'],
+  ['culture_timeframe', 'Culture time'],
+  ['cell_activation_reagent', 'Activation reagent'],
+  ['target_antigen', 'Target antigen'],
+  ['transduction_method', 'Transduction'],
+  ['engineering_method', 'Engineering'],
+];
+
+const extractDetails = (pub: any): Record<string, string> => {
+  const out: Record<string, string> = {};
+  DETAIL_FIELDS.forEach(([key, label]) => {
+    const v = pub[key];
+    if (typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'not specified') out[label] = v.trim();
+  });
+  return out;
+};
 
 export interface Department {
   name: string;
@@ -179,8 +208,8 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             pmid: pub.pmid,
             title: pub.title || '',
             authors: '',
-            year: new Date().getFullYear(),
-            journal: '',
+            year: Number(pub.year) || 0,
+            journal: pub.journal || '',
             summary: pub.summary || '',
             city: city,
             institute: instName,
@@ -192,6 +221,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             tags: pub.tags || [],
             dataset_tag: pub.dataset_tag,
             doi: pub.doi || undefined,
+            details: extractDetails(pub),
           };
           location.publications.push(publication);
         });

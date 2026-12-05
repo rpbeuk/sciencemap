@@ -370,19 +370,7 @@ function AppContent() {
 
                     {/* Properties - Always Visible */}
                     <div style={{ fontSize: '10px', color: '#666', lineHeight: '1.6', flex: 1 }}>
-                      {pub.territory && (
-                        <div style={{ marginBottom: '6px' }}>
-                          <strong>Territory:</strong> {pub.territory}
-                        </div>
-                      )}
-                      
-                      {pub.crm_level_3 && (
-                        <div style={{ marginBottom: '6px' }}>
-                          <strong>Department:</strong> {pub.crm_level_3}
-                        </div>
-                      )}
-                      
-                      {pub.year && (
+                      {pub.year > 0 && (
                         <div style={{ marginBottom: '6px' }}>
                           <strong>Year:</strong> {pub.year}
                         </div>
@@ -393,6 +381,18 @@ function AppContent() {
                           <strong>Journal:</strong> {pub.journal}
                         </div>
                       )}
+
+                      {Object.entries(pub.details || {}).map(([label, value]) => (
+                        <div key={label} title={value as string} style={{
+                          marginBottom: '6px',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}>
+                          <strong>{label}:</strong> {value as string}
+                        </div>
+                      ))}
                     </div>
 
                     {/* Summary - Shows on Hover */}
