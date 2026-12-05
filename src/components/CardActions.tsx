@@ -66,17 +66,15 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
       <div
         onClick={toggle}
         style={{
-          width: '22px',
-          height: '22px',
-          borderRadius: '50%',
-          background: done ? '#16a34a' : '#fff',
-          border: `1px solid ${done ? '#16a34a' : '#d1d5db'}`,
+          width: '33px',
+          height: '33px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: '13px',
-          fontWeight: 700,
-          color: '#fff',
+          fontSize: '24px',
+          fontWeight: 900,
+          lineHeight: 1,
+          color: '#16a34a',
           cursor: busy ? 'wait' : 'pointer',
           opacity: busy ? 0.6 : 1,
         }}
@@ -87,7 +85,7 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
         <div
           style={{
             position: 'absolute',
-            top: '26px',
+            top: '36px',
             left: 0,
             width: '200px',
             background: '#1f2937',

@@ -364,7 +364,7 @@ function AppContent() {
                     {/* Paper Title - Always Visible */}
                     <h4 style={{ 
                       margin: '0 0 12px 0', 
-                      paddingLeft: cardActions[getCardKey(pub)] ? '28px' : 0,
+                      paddingLeft: cardActions[getCardKey(pub)] ? '40px' : 0,
                       fontSize: '11px', 
                       fontWeight: '600', 
                       lineHeight: '1.4',
