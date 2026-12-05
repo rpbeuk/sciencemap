@@ -178,6 +178,18 @@ grant execute on function public.sciencemap_unflag_card(text, text) to authentic
 grant execute on function public.sciencemap_complete_card(text, text) to authenticated;
 grant execute on function public.sciencemap_reopen_card(text, text) to authenticated;
 
+-- Lets a user store their own display name (never touches the role)
+create or replace function public.sciencemap_set_my_name(p_name text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or coalesce(trim(p_name), '') = '' then return; end if;
+  insert into public.sciencemap_user_roles (user_id, role, display_name)
+  values (auth.uid(), 'employee', trim(p_name))
+  on conflict (user_id) do update set display_name = trim(p_name);
+end $$;
+revoke all on function public.sciencemap_set_my_name(text) from public, anon;
+grant execute on function public.sciencemap_set_my_name(text) to authenticated;
+
 -- 7. Make yourself a manager (replace the e-mail address, run separately):
 -- insert into public.sciencemap_user_roles (user_id, role)
 --   select id, 'manager' from auth.users where email = 'you@example.com'

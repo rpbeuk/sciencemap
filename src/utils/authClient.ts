@@ -8,8 +8,23 @@ export interface User {
   role?: 'manager' | 'employee';
 }
 
+// LeadScanner stores "employee responsible" in localStorage under this key.
+// Both apps live on rpbeuk.github.io, so the value is shared in the same browser.
+async function syncDisplayName(): Promise<void> {
+  try {
+    const name = (localStorage.getItem('miltenyi_rep_name') || '').trim();
+    if (!name || name.toLowerCase() === 'max mustermann') return;
+    if (localStorage.getItem('sciencemap_synced_name') === name) return;
+    const { error } = await supabase.rpc('sciencemap_set_my_name', { p_name: name });
+    if (!error) localStorage.setItem('sciencemap_synced_name', name);
+  } catch {
+    // falls back to the email address
+  }
+}
+
 // Role is for showing/hiding buttons only; Supabase enforces it on the server
 async function fetchRole(userId: string): Promise<'manager' | 'employee'> {
+  await syncDisplayName();
   try {
     const { data } = await supabase
       .from('sciencemap_user_roles')
