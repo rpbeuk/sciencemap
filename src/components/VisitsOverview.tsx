@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { formatDateTime, loadCardHistory } from '../utils/cardActions';
-import { ACTION_ICONS } from './CardActions';
+import { ActionIcon } from './CardActions';
 import type { CardAction, CardHistoryEntry } from '../utils/cardActions';
 
 interface Props {
@@ -130,7 +130,7 @@ export function VisitsOverview({ actions, onClose }: Props) {
             {history.map(h => (
               <tr key={h.id}>
                 <td style={td}>{formatDateTime(h.created_at)}</td>
-                <td style={td}>{ACTION_ICONS[h.action]} {h.action}</td>
+                <td style={td}><ActionIcon action={h.action} /> {h.action}</td>
                 <td style={td}>{h.actor_name}</td>
                 <td style={td}>{h.institution}</td>
                 <td style={td}>{h.title}</td>
