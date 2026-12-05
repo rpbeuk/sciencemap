@@ -387,10 +387,10 @@ function AppContent() {
                     <div style={{ fontSize: '10px', color: '#666', lineHeight: '1.35', flex: 1 }}>
                       {propertyRows.map(([label, getValue]) => {
                         const value = getValue(pub);
+                        if (!value) return null;
                         return (
                           <div key={label} style={{ marginBottom: '2px', wordBreak: 'break-word' }}>
-                            <strong>{label}:</strong>{' '}
-                            {value ? value : <span style={{ color: '#d1d5db' }}>–</span>}
+                            <strong>{label}:</strong> {value}
                           </div>
                         );
                       })}
