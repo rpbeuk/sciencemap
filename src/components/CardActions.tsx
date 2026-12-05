@@ -249,9 +249,14 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
         <div style={{ marginTop: '6px' }}>
           {history.length === 0 && <div style={{ color: '#6b7280' }}>No history yet.</div>}
           {history.map(h => (
-            <div key={h.id} style={{ padding: '3px 0', borderBottom: '1px dotted #e5e7eb' }}>
-              <span style={{ marginRight: '4px' }}><ActionIcon action={h.action} /></span><strong>{ACTION_LABELS[h.action]}</strong> · {h.actor_name} · {formatDateTime(h.created_at)}
-              {h.note && <div style={{ color: '#6b7280' }}>{h.note}</div>}
+            <div key={h.id} style={{ display: 'flex', gap: '6px', alignItems: 'flex-start', padding: '3px 0', borderBottom: '1px dotted #e5e7eb' }}>
+              <span style={{ width: '18px', flexShrink: 0, textAlign: 'center', fontSize: '12px' }}>
+                <ActionIcon action={h.action} />
+              </span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <strong>{ACTION_LABELS[h.action]}</strong> · {h.actor_name} · {formatDateTime(h.created_at)}
+                {h.note && <div style={{ color: '#6b7280', wordBreak: 'break-word' }}>{h.note}</div>}
+              </div>
             </div>
           ))}
         </div>
