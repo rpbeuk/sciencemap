@@ -308,43 +308,6 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange, header }) =>
           </label>
         ))}
       </div>
-
-      {/* Color Legend */}
-      <div style={{
-        marginTop: '32px',
-        paddingTop: '24px',
-        borderTop: '1px solid #e5e7eb'
-      }}>
-        <h3 style={{ 
-          margin: '0 0 14px 0', 
-          fontSize: '13px', 
-          fontWeight: '600',
-          color: '#374151',
-          textTransform: 'uppercase',
-          letterSpacing: '0.5px'
-        }}>
-          📈 Publication Count
-        </h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {[
-            { color: '#3b82f6', label: '< 10' },
-            { color: '#eab308', label: '10-20' },
-            { color: '#ea580c', label: '20-50' },
-            { color: '#dc2626', label: '> 50' }
-          ].map(({ color, label }) => (
-            <div key={color} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div style={{
-                width: '24px',
-                height: '24px',
-                borderRadius: '50%',
-                backgroundColor: color,
-                border: '1px solid rgba(0,0,0,0.1)'
-              }} />
-              <span style={{ fontSize: '12px', color: '#6b7280' }}>{label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   );
 };
