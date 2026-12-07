@@ -106,7 +106,7 @@ const DETAIL_FIELDS: [string, string][] = [
 export const CLASSIFICATION_LABELS: Record<string, string> = {
   high: 'Miltenyi converted',
   medium: 'Unclear Miltenyi usage',
-  low: 'No Miltenyi product found',
+  low: 'Competition usage',
 };
 
 export interface Person {

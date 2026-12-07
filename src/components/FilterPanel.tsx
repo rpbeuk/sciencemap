@@ -36,7 +36,7 @@ const DATASETS = [
 const CLASSIFICATIONS = [
   { value: 'high', label: 'Miltenyi converted' },
   { value: 'medium', label: 'Unclear Miltenyi usage' },
-  { value: 'low', label: 'No Miltenyi product found' },
+  { value: 'low', label: 'Competition usage' },
 ];
 
 const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersChangeProp, header }) => {
