@@ -26,6 +26,7 @@ const PORTFOLIO_TAGS: Record<string, string[]> = {
 
 // Card fields that are hidden when their portfolio is unchecked
 const PORTFOLIO_FIELDS: Record<string, string[]> = {
+  'Sample Prep': ['Enzymes'],
   'Cell Separation': ['Cell selection'],
 };
 
