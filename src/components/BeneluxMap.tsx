@@ -53,6 +53,7 @@ const ringStyle = (pubs: any[], actions: Record<string, CardAction>): string => 
     const a = actions[getCardKey(p)];
     if (a?.status === 'flagged') open++;
     else if (a?.status === 'completed') done++;
+    else if (a?.status === 'no_potential') done++;
   });
   if (open > 0) return `4px solid ${RING_OPEN}`;
   if (done > 0) return `4px solid ${RING_DONE}`;

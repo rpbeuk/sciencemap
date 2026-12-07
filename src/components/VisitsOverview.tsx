@@ -37,7 +37,7 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
 
   const all = Object.values(actions).filter(a => visibleKeys.has(a.card_key));
   const completed = all
-    .filter(a => a.status === 'completed')
+    .filter(a => a.status === 'completed' || a.status === 'no_potential')
     .sort((a, b) => (b.completed_at || '').localeCompare(a.completed_at || ''));
   const open = all
     .filter(a => a.status === 'flagged')
@@ -73,12 +73,12 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
       sheetData = [
         head(['Status', 'Institution', 'Department', 'Dataset', 'Publication', 'Flagged by', 'Flagged at', 'Completed by', 'Completed at', 'Note']),
         ...rows.map(a => [
-          a.status === 'completed' ? 'Completed' : 'Open',
+          a.status === 'completed' ? 'Completed' : a.status === 'no_potential' ? 'No potential' : 'Open',
           cell(a.institution), cell(cleanDepartmentName(a.department || '')),
           cell(DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag), cell(a.title),
           cell(a.flagged_by_name), cell(a.flagged_at ? formatDateTime(a.flagged_at) : ''),
           cell(a.completed_by_name), cell(a.completed_at ? formatDateTime(a.completed_at) : ''),
-          cell(a.status === 'completed' ? a.visit_note : a.flag_note),
+          cell(a.status !== 'flagged' ? a.visit_note : a.flag_note),
         ]),
       ];
     } else {
@@ -163,10 +163,11 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
             </thead>
             <tbody>
               {rows.map(a => {
-                const done = a.status === 'completed';
+                const done = a.status !== 'flagged';
+                const np = a.status === 'no_potential';
                 return (
-                  <tr key={a.card_key} onClick={() => onOpenCard(a.card_key)} title="Go to card" style={{ background: done ? '#f0fdf4' : '#fff7ed', cursor: 'pointer' }}>
-                    <td style={{ ...td, whiteSpace: 'nowrap' }}>{done ? '✓ Completed' : '🎯 Open'}</td>
+                  <tr key={a.card_key} onClick={() => onOpenCard(a.card_key)} title="Go to card" style={{ background: np ? '#fef2f2' : done ? '#f0fdf4' : '#fff7ed', cursor: 'pointer' }}>
+                    <td style={{ ...td, whiteSpace: 'nowrap' }}>{np ? '✗ No potential' : done ? '✓ Completed' : '🎯 Open'}</td>
                     <td style={td}>{a.institution}</td>
                     <td style={td}>{cleanDepartmentName(a.department || '')}</td>
                     <td style={td}>{DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag}</td>

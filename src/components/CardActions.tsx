@@ -7,6 +7,7 @@ import {
   formatDateTime,
   getCardKey,
   loadCardHistory,
+  noPotentialCard,
   reopenCard,
   unflagCard,
 } from '../utils/cardActions';
@@ -25,6 +26,7 @@ const ACTION_LABELS: Record<string, string> = {
   completed: 'Visit completed',
   reopened: 'Reopened',
   note: 'Note',
+  no_potential: 'No potential',
 };
 
 export const ACTION_ICONS: Record<string, string> = {
@@ -33,14 +35,14 @@ export const ACTION_ICONS: Record<string, string> = {
   completed: '✓',
   reopened: '🎯',
   note: '📝',
+  no_potential: '✗',
 };
 
 export function ActionIcon({ action }: { action: string }) {
-  return (
-    <span style={action === 'completed' ? { color: '#16a34a', fontWeight: 900 } : undefined}>
-      {ACTION_ICONS[action]}
-    </span>
-  );
+  const style = action === 'completed' ? { color: '#16a34a', fontWeight: 900 }
+    : action === 'no_potential' ? { color: '#dc2626', fontWeight: 900 }
+    : undefined;
+  return <span style={style}>{ACTION_ICONS[action]}</span>;
 }
 
 const buttonStyle = (bg: string): React.CSSProperties => ({
@@ -58,7 +60,8 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
   const [hover, setHover] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!action) return null;
-  const done = action.status === 'completed';
+  const noPotential = action.status === 'no_potential';
+  const done = action.status === 'completed' || noPotential;
 
   const toggle = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -92,12 +95,12 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
           fontSize: '24px',
           fontWeight: 900,
           lineHeight: 1,
-          color: '#16a34a',
+          color: noPotential ? '#dc2626' : '#16a34a',
           cursor: busy ? 'wait' : 'pointer',
           opacity: busy ? 0.6 : 1,
         }}
       >
-        {done ? '✓' : '🎯'}
+        {noPotential ? '✗' : done ? '✓' : '🎯'}
       </div>
       {hover && (
         <div
@@ -122,7 +125,7 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
           </div>
           {done && (
             <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px solid #4b5563' }}>
-              <strong>Visited</strong> by {action.completed_by_name}
+              <strong>{noPotential ? 'No potential' : 'Visited'}</strong> by {action.completed_by_name}
               <br />
               {formatDateTime(action.completed_at)}
             </div>
@@ -227,11 +230,16 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
           </button>
         )}
         {isManager && action?.status === 'flagged' && (
+          <button disabled={busy} style={buttonStyle('#dc2626')} onClick={() => run(() => noPotentialCard(cardKey, note))}>
+            ✗ No potential
+          </button>
+        )}
+        {isManager && action?.status === 'flagged' && (
           <button disabled={busy} style={buttonStyle('#6b7280')} onClick={() => run(() => unflagCard(cardKey, note))}>
             Remove flag
           </button>
         )}
-        {isManager && action?.status === 'completed' && (
+        {isManager && (action?.status === 'completed' || action?.status === 'no_potential') && (
           <button disabled={busy} style={buttonStyle('#2563eb')} onClick={() => run(() => reopenCard(cardKey, note))}>
             ↺ Reopen
           </button>

@@ -2,7 +2,7 @@ import { supabase } from './supabaseClient';
 
 export interface CardAction {
   card_key: string;
-  status: 'flagged' | 'completed';
+  status: 'flagged' | 'completed' | 'no_potential';
   title: string | null;
   institution: string | null;
   department: string | null;
@@ -18,7 +18,7 @@ export interface CardAction {
 export interface CardHistoryEntry {
   id: number;
   card_key: string;
-  action: 'flagged' | 'unflagged' | 'completed' | 'reopened' | 'note';
+  action: 'flagged' | 'unflagged' | 'completed' | 'reopened' | 'note' | 'no_potential';
   actor_name: string | null;
   note: string | null;
   title: string | null;
@@ -78,6 +78,9 @@ export const unflagCard = (cardKey: string, note?: string) =>
 
 export const completeCard = (cardKey: string, note?: string) =>
   rpc('sciencemap_complete_card', { p_card_key: cardKey, p_note: note || null });
+
+export const noPotentialCard = (cardKey: string, note?: string) =>
+  rpc('sciencemap_no_potential_card', { p_card_key: cardKey, p_note: note || null });
 
 export const addNote = (cardKey: string, note: string) =>
   rpc('sciencemap_add_note', { p_card_key: cardKey, p_note: note });
