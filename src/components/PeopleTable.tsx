@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, Mail } from 'lucide-react';
 import type { Person } from '../context/DataContext';
 
 const copyText = async (text: string) => {
@@ -42,8 +42,6 @@ export function PeopleTable({ people }: { people: Person[] }) {
   const [open, setOpen] = useState(false);
   if (!people.length) return null;
   const emails = people.map(p => p.email).filter(Boolean) as string[];
-  const lastAuthor = people.find(p => p.isLast) || people[people.length - 1];
-  const shown = open ? people : [lastAuthor];
   const cell: React.CSSProperties = { padding: '2px 4px 2px 0', verticalAlign: 'top', wordBreak: 'break-word', textAlign: 'left' };
   return (
     <div
@@ -57,28 +55,36 @@ export function PeopleTable({ people }: { people: Person[] }) {
           title={open ? 'Show last author only' : 'Show all authors'}
           style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, fontSize: '10px', fontWeight: 700, color: '#555' }}
         >
-          {open ? '▾' : '▸'} Authors {open ? `(${people.length})` : `(last author · ${people.length} total)`}
+          {open ? '▾' : '▸'} Authors ({people.length})
         </button>
-        {emails.length > 0 && <CopyButton text={emails.join('; ')} title="Copy all email addresses" label={`Copy all (${emails.length})`} />}
+        {open && emails.length > 0 && <CopyButton text={emails.join('; ')} title="Copy all email addresses" label={`Copy all (${emails.length})`} />}
       </div>
+      {open && (
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
         <thead>
           <tr style={{ color: '#888' }}>
-            <th style={{ ...cell, width: '28%', fontWeight: 600 }}>Name</th>
-            <th style={{ ...cell, width: '32%', fontWeight: 600 }}>Role</th>
-            <th style={{ ...cell, fontWeight: 600 }}>Email</th>
+            <th style={{ ...cell, width: '34%', fontWeight: 600 }}>Name</th>
+            <th style={{ ...cell, fontWeight: 600 }}>Role</th>
+            <th style={{ ...cell, width: '44px', fontWeight: 600 }}>Email</th>
           </tr>
         </thead>
         <tbody>
-          {shown.map((p, i) => (
+          {people.map((p, i) => (
             <tr key={i} style={{ borderTop: '1px solid #f3f4f6' }}>
-              <td style={cell}>{p.name || '–'}</td>
+              <td style={cell}>{p.name || '–'}{p.isLast ? ' (last)' : ''}</td>
               <td style={cell}>{p.role || '–'}</td>
               <td style={cell}>
                 {p.email ? (
-                  <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: '2px' }}>
-                    <span style={{ wordBreak: 'break-all' }}>{p.email}</span>
-                    <CopyButton text={p.email} title="Copy email address" />
+                  <span title={p.email} style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                    <CopyButton text={p.email} title={`Copy ${p.email}`} />
+                    <a
+                      href={`mailto:${p.email}`}
+                      title={`Email ${p.email}`}
+                      onClick={(e) => e.stopPropagation()}
+                      style={{ display: 'inline-flex', color: '#6b7280', padding: '1px 2px' }}
+                    >
+                      <Mail size={11} />
+                    </a>
                   </span>
                 ) : '–'}
               </td>
@@ -86,6 +92,7 @@ export function PeopleTable({ people }: { people: Person[] }) {
           ))}
         </tbody>
       </table>
+      )}
     </div>
   );
 }
