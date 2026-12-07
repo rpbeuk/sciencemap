@@ -218,7 +218,7 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '6px', flexWrap: 'nowrap', alignItems: 'center' }}>
         {isManager && !action && (
           <button disabled={busy} style={buttonStyle('#d97706')} onClick={() => run(() => flagCard(info, note))}>
             🚩 Flag
@@ -235,8 +235,8 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
           </button>
         )}
         {isManager && action?.status === 'flagged' && (
-          <button disabled={busy} style={buttonStyle('#6b7280')} onClick={() => run(() => unflagCard(cardKey, note))}>
-            Remove flag
+          <button disabled={busy} title="Remove flag" style={{ ...buttonStyle('#6b7280'), padding: '4px 8px', fontSize: '13px' }} onClick={() => run(() => unflagCard(cardKey, note))}>
+            🚫
           </button>
         )}
         {isManager && (action?.status === 'completed' || action?.status === 'no_potential') && (
