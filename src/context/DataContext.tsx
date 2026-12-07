@@ -130,14 +130,25 @@ const extractPeople = (pub: any): Person[] => {
     if (roles.length && /^[a-z]/.test(t)) roles[roles.length - 1] += '; ' + t;
     else roles.push(t);
   });
-  const rolesAligned = roles.length === emails.length;
+  // Surplus fragments come from roles that contain ";" themselves: join the shortest non-NA fragment
+  // (most likely a qualifier) onto its non-NA predecessor until the count matches the authors.
+  while (roles.length > emails.length) {
+    let best = -1;
+    for (let k = 1; k < roles.length; k++) {
+      if (isBlank(roles[k]) || isBlank(roles[k - 1])) continue;
+      if (best < 0 || roles[k].length < roles[best].length) best = k;
+    }
+    if (best < 0) break;
+    roles[best - 1] += '; ' + roles[best];
+    roles.splice(best, 1);
+  }
+  const rolesAligned = roles.length > 0;
   const lastEmail = String(pub.last_author_email || '').trim().toLowerCase();
   let lastIdx = lastEmail ? emails.findIndex(e => e.toLowerCase() === lastEmail) : -1;
   if (lastIdx < 0) lastIdx = emails.length - 1;
   return emails.map((email, i) => {
-    let role = rolesAligned ? roles[i] : '';
-    // when the role list can't be matched to people, only the last author's role is reliable
-    if (!rolesAligned && lastEmail && email.toLowerCase() === lastEmail) role = String(pub.last_author_role || '');
+    let role = rolesAligned ? roles[i] || '' : '';
+    if (roles.length !== emails.length && lastEmail && email.toLowerCase() === lastEmail) role = String(pub.last_author_role || role);
     return {
       name: isBlank(names[i]) ? '' : names[i],
       role: isBlank(role) ? '' : role,
