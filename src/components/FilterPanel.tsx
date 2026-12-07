@@ -33,6 +33,13 @@ const DATASETS = [
   'Test Environment',
 ];
 
+const DATASET_CHECK_COLORS: Record<string, string> = {
+  'Tissue Digestion': '#facc15',
+  'CGT - Regenerative Medicine': '#dc2626',
+  'CGT - Translational': '#7dd3fc',
+  'Test Environment': '#a855f7',
+};
+
 const CLASSIFICATIONS = [
   { value: 'high', label: 'Miltenyi committed user' },
   { value: 'medium', label: 'Unclear/Mixed Miltenyi usage' },
@@ -320,7 +327,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
                 cursor: 'pointer',
                 width: '16px',
                 height: '16px',
-                accentColor: '#ea580c'
+                accentColor: DATASET_CHECK_COLORS[dataset] || '#ea580c'
               }}
             />
             <span style={{ fontSize: '13px', color: '#4b5563' }}>{dataset}</span>
