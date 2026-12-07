@@ -77,6 +77,7 @@ export interface Publication {
   doi?: string;
   details?: Record<string, string>;
   classification?: string;
+  people?: Person[];
 }
 
 const DETAIL_FIELDS: [string, string][] = [
@@ -106,6 +107,40 @@ export const CLASSIFICATION_LABELS: Record<string, string> = {
   high: 'Miltenyi converted',
   medium: 'Unclear Miltenyi usage',
   low: 'No Miltenyi product found',
+};
+
+export interface Person {
+  name: string;
+  role: string;
+  email: string;
+}
+
+const isBlank = (s: string) => !s || s.trim().toUpperCase() === 'NA';
+
+// "all_emails" and "all_roles" are ";"-separated lists in author order. Roles can contain ";" themselves,
+// so fragments starting with a lowercase letter are joined to the previous role.
+const extractPeople = (pub: any): Person[] => {
+  if (!pub.all_emails) return [];
+  const emails = String(pub.all_emails).split(';').map(s => s.trim());
+  const names = String(pub.authors || '').split(';').map(s => s.trim());
+  const roles: string[] = [];
+  String(pub.all_roles || '').split(';').forEach(f => {
+    const t = f.trim();
+    if (roles.length && /^[a-z]/.test(t)) roles[roles.length - 1] += '; ' + t;
+    else roles.push(t);
+  });
+  const rolesAligned = roles.length === emails.length;
+  const lastEmail = String(pub.last_author_email || '').trim().toLowerCase();
+  return emails.map((email, i) => {
+    let role = rolesAligned ? roles[i] : '';
+    // when the role list can't be matched to people, only the last author's role is reliable
+    if (!rolesAligned && lastEmail && email.toLowerCase() === lastEmail) role = String(pub.last_author_role || '');
+    return {
+      name: isBlank(names[i]) ? '' : names[i],
+      role: isBlank(role) ? '' : role,
+      email: isBlank(email) ? '' : email,
+    };
+  });
 };
 
 const extractDetails = (pub: any): Record<string, string> => {
@@ -244,6 +279,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             dataset_tag: pub.dataset_tag,
             doi: pub.doi || undefined,
             details: extractDetails(pub),
+            people: extractPeople(pub),
             classification: pub.classification_confidence ? String(pub.classification_confidence).toLowerCase() : undefined,
           };
           location.publications.push(publication);

@@ -10,6 +10,7 @@ import { useData, DataProvider } from './context/DataContext';
 import { LogOut } from 'lucide-react';
 import { CardActions, CardStatusBadge } from './components/CardActions';
 import { VisitsOverview } from './components/VisitsOverview';
+import { PeopleTable } from './components/PeopleTable';
 import { getCardKey, loadCardActions } from './utils/cardActions';
 import type { CardAction } from './utils/cardActions';
 
@@ -470,6 +471,8 @@ function AppContent() {
                         </div>
                       )}
                     </div>
+
+                    <PeopleTable people={pub.people || []} />
 
                     <CardActions
                       pub={pub}
