@@ -78,6 +78,7 @@ export interface Publication {
   details?: Record<string, string>;
   classification?: string;
   people?: Person[];
+  relevance?: number;
 }
 
 const DETAIL_FIELDS: [string, string][] = [
@@ -304,6 +305,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             doi: pub.doi || undefined,
             details: extractDetails(pub),
             people: extractPeople(pub),
+            relevance: typeof pub.relevance === 'number' ? pub.relevance : undefined,
             classification: getClassification(pub),
           };
           location.publications.push(publication);

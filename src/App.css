@@ -58,3 +58,9 @@ input[type="checkbox"]:checked::after {
 .publication-card:hover .card-summary {
   max-height: 300px !important;
 }
+
+/* Low-relevance publications: grey instead of dark/orange bold text */
+.publication-card.low-relevance h4,
+.publication-card.low-relevance strong {
+  color: #9ca3af !important;
+}

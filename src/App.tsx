@@ -24,6 +24,10 @@ const PORTFOLIO_TAGS: Record<string, string[]> = {
   'Clinical': ['clinical'],
 };
 
+// Publications scoring below this relevance are shown greyed out, below the relevant ones
+const LOW_RELEVANCE_THRESHOLD = 1.5;
+const isLowRelevance = (pub: any) => typeof pub.relevance === 'number' && pub.relevance < LOW_RELEVANCE_THRESHOLD;
+
 // Card fields that are hidden when their portfolio is unchecked
 const PORTFOLIO_FIELDS: Record<string, string[]> = {
   'Sample Prep': ['Enzymes'],
@@ -379,11 +383,15 @@ function AppContent() {
               </h3>
 
               <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'stretch', paddingBottom: '24px' }}>
-                {[...activeDepartment.publications].reverse().map((pub: any, idx: number) => (
+                {[...activeDepartment.publications].reverse()
+                  .map((pub: any) => ({ pub, low: isLowRelevance(pub) }))
+                  // stable sort: low-relevance cards go below, original order is kept within each group
+                  .sort((a, b) => Number(a.low) - Number(b.low))
+                  .map(({ pub, low }, idx: number) => (
                   <div 
                     key={idx}
                     data-card-key={getCardKey(pub)}
-                    className="publication-card"
+                    className={`publication-card${low ? ' low-relevance' : ''}`}
                     style={{
                       flex: '0 0 calc(25% - 9px)',
                       backgroundColor: '#f9fafb',
