@@ -442,8 +442,11 @@ function AppContent() {
                         const value = getValue(pub);
                         if (!value) return null;
                         return (
-                          <div key={label} style={{ marginBottom: '2px', wordBreak: 'break-word' }}>
-                            <strong>{label}:</strong> {value}
+                          <div key={label}>
+                            <div style={{ marginBottom: '2px', wordBreak: 'break-word' }}>
+                              <strong>{label}:</strong> {value}
+                            </div>
+                            {label === 'Journal' && <PeopleTable people={pub.people || []} />}
                           </div>
                         );
                       })}
@@ -471,8 +474,6 @@ function AppContent() {
                         </div>
                       )}
                     </div>
-
-                    <PeopleTable people={pub.people || []} />
 
                     <CardActions
                       pub={pub}

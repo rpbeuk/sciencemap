@@ -39,16 +39,26 @@ const CopyButton = ({ text, title, label }: { text: string; title: string; label
 };
 
 export function PeopleTable({ people }: { people: Person[] }) {
+  const [open, setOpen] = useState(false);
   if (!people.length) return null;
   const emails = people.map(p => p.email).filter(Boolean) as string[];
+  const lastAuthor = people.find(p => p.isLast) || people[people.length - 1];
+  const shown = open ? people : [lastAuthor];
   const cell: React.CSSProperties = { padding: '2px 4px 2px 0', verticalAlign: 'top', wordBreak: 'break-word', textAlign: 'left' };
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #e5e7eb', fontSize: '9px', color: '#555', cursor: 'default' }}
+      style={{ margin: '4px 0 6px', fontSize: '9px', color: '#555', cursor: 'default' }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2px' }}>
-        <strong>People</strong>
+        <button
+          type="button"
+          onClick={() => setOpen(o => !o)}
+          title={open ? 'Show last author only' : 'Show all authors'}
+          style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, fontSize: '10px', fontWeight: 700, color: '#555' }}
+        >
+          {open ? '▾' : '▸'} Authors {open ? `(${people.length})` : `(last author · ${people.length} total)`}
+        </button>
         {emails.length > 0 && <CopyButton text={emails.join('; ')} title="Copy all email addresses" label={`Copy all (${emails.length})`} />}
       </div>
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -60,7 +70,7 @@ export function PeopleTable({ people }: { people: Person[] }) {
           </tr>
         </thead>
         <tbody>
-          {people.map((p, i) => (
+          {shown.map((p, i) => (
             <tr key={i} style={{ borderTop: '1px solid #f3f4f6' }}>
               <td style={cell}>{p.name || '–'}</td>
               <td style={cell}>{p.role || '–'}</td>

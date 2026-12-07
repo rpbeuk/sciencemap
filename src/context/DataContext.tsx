@@ -113,6 +113,7 @@ export interface Person {
   name: string;
   role: string;
   email: string;
+  isLast?: boolean;
 }
 
 const isBlank = (s: string) => !s || s.trim().toUpperCase() === 'NA';
@@ -131,6 +132,8 @@ const extractPeople = (pub: any): Person[] => {
   });
   const rolesAligned = roles.length === emails.length;
   const lastEmail = String(pub.last_author_email || '').trim().toLowerCase();
+  let lastIdx = lastEmail ? emails.findIndex(e => e.toLowerCase() === lastEmail) : -1;
+  if (lastIdx < 0) lastIdx = emails.length - 1;
   return emails.map((email, i) => {
     let role = rolesAligned ? roles[i] : '';
     // when the role list can't be matched to people, only the last author's role is reliable
@@ -139,6 +142,7 @@ const extractPeople = (pub: any): Person[] => {
       name: isBlank(names[i]) ? '' : names[i],
       role: isBlank(role) ? '' : role,
       email: isBlank(email) ? '' : email,
+      isLast: i === lastIdx,
     };
   });
 };
