@@ -101,7 +101,7 @@ function AppContent() {
     territories: defaultTerritories,
     portfolios: defaultPortfolios,
     datasets: defaultDatasets,
-    classifications: ['high', 'medium', 'low'],
+    classifications: ['high', 'medium', 'low', 'none'],
   });
 
   const handleLogout = () => {
@@ -153,7 +153,7 @@ function AppContent() {
       pubTags.some((tag: string) => selectedTags.includes(tag)) &&
       selectedDatasetTags.includes(pub.dataset_tag) &&
       // records without a classification (older datasets) are not affected by this filter
-      (!pub.classification || (filters.classifications || ['high', 'medium', 'low']).includes(pub.classification))
+      (!pub.classification || (filters.classifications || ['high', 'medium', 'low', 'none']).includes(pub.classification))
     );
   };
 

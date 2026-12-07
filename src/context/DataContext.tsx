@@ -104,6 +104,17 @@ export const CLASSIFICATION_LABELS: Record<string, string> = {
   high: 'Miltenyi converted',
   medium: 'Unclear Miltenyi usage',
   low: 'Competition usage',
+  none: 'No insight into article',
+};
+
+// Records without a Miltenyi classification (older datasets) stay unclassified. Classified records whose
+// article could not be read (no PDF/summary, or no extracted details) get their own category.
+const getClassification = (pub: any): string | undefined => {
+  if (!pub.classification_confidence) return undefined;
+  const summary = String(pub.summary || '').trim().toLowerCase();
+  const noSummary = !summary || summary.startsWith('pdf not found');
+  if (noSummary || Object.keys(extractDetails(pub)).length === 0) return 'none';
+  return String(pub.classification_confidence).toLowerCase();
 };
 
 export interface Person {
@@ -164,7 +175,8 @@ const extractDetails = (pub: any): Record<string, string> => {
       if (usage) out[label] = usage;
       return;
     }
-    if (typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'not specified') out[label] = v.trim();
+    const t = typeof v === 'string' ? v.trim() : '';
+    if (t && !['not specified', 'none', 'na', 'n/a'].includes(t.toLowerCase())) out[label] = t;
   });
   return out;
 };
@@ -292,7 +304,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             doi: pub.doi || undefined,
             details: extractDetails(pub),
             people: extractPeople(pub),
-            classification: pub.classification_confidence ? String(pub.classification_confidence).toLowerCase() : undefined,
+            classification: getClassification(pub),
           };
           location.publications.push(publication);
         });
