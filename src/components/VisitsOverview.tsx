@@ -35,6 +35,10 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
     loadCardHistory().then(setHistory).catch(e => setError(e.message));
   }, [actions]);
 
+  // All notes for a card, oldest first (history holds every note, including ones added later)
+  const notesFor = (key: string) =>
+    allHistory.filter(h => h.card_key === key && h.note).slice().reverse();
+
   const all = Object.values(actions).filter(a => visibleKeys.has(a.card_key));
   const completed = all
     .filter(a => a.status === 'completed' || a.status === 'no_potential')
@@ -78,7 +82,7 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
           cell(DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag), cell(a.title),
           cell(a.flagged_by_name), cell(a.flagged_at ? formatDateTime(a.flagged_at) : ''),
           cell(a.completed_by_name), cell(a.completed_at ? formatDateTime(a.completed_at) : ''),
-          cell(a.status !== 'flagged' ? a.visit_note : a.flag_note),
+          cell(notesFor(a.card_key).map(h => `${h.actor_name}: ${h.note}`).join('\n')),
         ]),
       ];
     } else {
@@ -173,9 +177,9 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
                     <td style={td}>{DATASET_LABELS[a.dataset_tag || ''] || a.dataset_tag}</td>
                     <td style={td}>
                       {a.title}
-                      {(done ? a.visit_note : a.flag_note) && (
-                        <div style={{ marginTop: 4, color: '#555' }}><strong>NOTES</strong> from {done ? a.completed_by_name : a.flagged_by_name}: <em>{done ? a.visit_note : a.flag_note}</em></div>
-                      )}
+                      {notesFor(a.card_key).map(h => (
+                        <div key={h.id} style={{ marginTop: 4, color: '#555' }}><strong>NOTES</strong> from {h.actor_name} ({formatDateTime(h.created_at)}): <em>{h.note}</em></div>
+                      ))}
                     </td>
                     <td style={td}>{a.flagged_by_name} · {formatDateTime(a.flagged_at)}</td>
                     <td style={td}>{done ? `${a.completed_by_name} · ${formatDateTime(a.completed_at)}` : ''}</td>
