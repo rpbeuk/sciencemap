@@ -28,6 +28,7 @@ const PORTFOLIO_TAGS: Record<string, string[]> = {
 const PORTFOLIO_FIELDS: Record<string, string[]> = {
   'Sample Prep': ['Enzymes'],
   'Cell Separation': ['Cell selection'],
+  'Cell Culture': ['Cytokines', 'Culture medium', 'Culture time', 'Activation reagent'],
 };
 
 // Mapping of dataset display names to database tags
