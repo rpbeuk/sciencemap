@@ -53,9 +53,10 @@ export function PeopleTable({ people }: { people: Person[] }) {
           type="button"
           onClick={() => setOpen(o => !o)}
           title={open ? 'Show last author only' : 'Show all authors'}
-          style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, fontSize: '10px', fontWeight: 700, color: '#555' }}
+          style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, fontSize: '10px', color: '#555', textAlign: 'left' }}
         >
-          {open ? '▾' : '▸'} Authors ({people.length})
+          <strong>Last author:</strong> {(people.find(p => p.isLast) || people[people.length - 1]).name || '–'}{' '}
+          <span style={{ fontSize: '9px', color: '#888' }}>{open ? '▴' : '▾'} {people.length}</span>
         </button>
         {open && emails.length > 0 && (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
