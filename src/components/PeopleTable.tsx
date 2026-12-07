@@ -57,7 +57,19 @@ export function PeopleTable({ people }: { people: Person[] }) {
         >
           {open ? '▾' : '▸'} Authors ({people.length})
         </button>
-        {open && emails.length > 0 && <CopyButton text={emails.join('; ')} title="Copy all email addresses" label={`Copy all (${emails.length})`} />}
+        {open && emails.length > 0 && (
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+            <CopyButton text={emails.join('; ')} title={`Copy all ${emails.length} email addresses`} />
+            <a
+              href={`mailto:${emails.join(',')}`}
+              title={`Email all ${emails.length} authors`}
+              onClick={(e) => e.stopPropagation()}
+              style={{ display: 'inline-flex', color: '#6b7280', padding: '1px 2px' }}
+            >
+              <Mail size={11} />
+            </a>
+          </span>
+        )}
       </div>
       {open && (
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
