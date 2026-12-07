@@ -41,8 +41,8 @@ input[type="checkbox"]:hover {
 }
 
 input[type="checkbox"]:checked {
-  background-color: #ea580c;
-  border-color: #ea580c;
+  background-color: var(--check-color, #ea580c);
+  border-color: var(--check-color, #ea580c);
 }
 
 input[type="checkbox"]:checked::after {
@@ -52,6 +52,10 @@ input[type="checkbox"]:checked::after {
   text-align: center;
   line-height: 14px;
   font-weight: bold;
+}
+
+input[type="checkbox"].dataset-check:checked::after {
+  color: #1f2937;
 }
 
 /* Publication card summary expansion on title hover */

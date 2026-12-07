@@ -323,11 +323,12 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
               type="checkbox"
               checked={selectedDatasets.includes(dataset)}
               onChange={() => handleDatasetChange(dataset)}
+              className="dataset-check"
               style={{ 
                 cursor: 'pointer',
                 width: '16px',
                 height: '16px',
-                accentColor: DATASET_CHECK_COLORS[dataset] || '#ea580c'
+                ['--check-color' as any]: DATASET_CHECK_COLORS[dataset] || '#ea580c'
               }}
             />
             <span style={{ fontSize: '13px', color: '#4b5563' }}>{dataset}</span>
