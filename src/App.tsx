@@ -14,16 +14,6 @@ import { PeopleTable } from './components/PeopleTable';
 import { getCardKey, loadCardActions } from './utils/cardActions';
 import type { CardAction } from './utils/cardActions';
 
-// Mapping of portfolios to their tags
-const PORTFOLIO_TAGS: Record<string, string[]> = {
-  'Sample Prep': ['tissue digestion', 'cell therapy', 'regenerative medicine'],
-  'Cell Separation': ['cell separation'],
-  'Cell Culture': ['cell culture'],
-  'Cell Analysis': ['cell analysis'],
-  'Imaging': ['imaging'],
-  'Clinical': ['clinical'],
-};
-
 // Card fields that are hidden when their portfolio is unchecked
 const PORTFOLIO_FIELDS: Record<string, string[]> = {
   'Sample Prep': ['Enzymes'],
@@ -146,18 +136,14 @@ function AppContent() {
     </div>;
   }
 
-  // Get all tags from selected portfolios
-  const selectedTags = filters.portfolios.flatMap(portfolio => PORTFOLIO_TAGS[portfolio] || []);
-
   // Get all dataset tags from selected datasets
   const selectedDatasetTags = (filters.datasets || defaultDatasets).map(dataset => DATASET_TAGS[dataset]).filter(Boolean);
 
-  // Filter by territory, portfolio tags, and dataset tags (an empty selection shows nothing)
+  // Filter by territory, dataset tags and Miltenyi usage (an empty selection shows nothing).
+  // Portfolios only show/hide card fields and never remove publications.
   const matchesFilters = (pub: any) => {
-    const pubTags = pub.tags || [];
     return (
       filters.territories.includes(pub.territory) &&
-      pubTags.some((tag: string) => selectedTags.includes(tag)) &&
       selectedDatasetTags.includes(pub.dataset_tag) &&
       // records without a classification (older datasets) are not affected by this filter
       (!pub.classification || (filters.classifications || ['high', 'medium', 'low', 'none']).includes(pub.classification))
