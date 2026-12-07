@@ -183,8 +183,7 @@ function AppContent() {
   const propertyRows: [string, (p: any) => string | undefined][] = [];
   if (activeDepartment) {
     const pubs: any[] = activeDepartment.publications;
-    if (pubs.some(p => p.year > 0)) propertyRows.push(['Year', p => (p.year > 0 ? String(p.year) : undefined)]);
-    if (pubs.some(p => p.journal)) propertyRows.push(['Journal', p => p.journal || undefined]);
+    if (pubs.some(p => p.year > 0 || p.journal)) propertyRows.push(['Journal', p => [p.year > 0 ? String(p.year) : '', p.journal || ''].filter(Boolean).join(' - ') || undefined]);
     const labels: string[] = [];
     pubs.forEach(p => Object.keys(p.details || {}).forEach(l => { if (!labels.includes(l)) labels.push(l); }));
     labels.forEach(l => propertyRows.push([l, p => p.details?.[l]]));
@@ -444,7 +443,7 @@ function AppContent() {
                         return (
                           <div key={label}>
                             <div style={{ marginBottom: '2px', wordBreak: 'break-word' }}>
-                              <strong>{label}:</strong> {value}
+                              {label === 'Journal' ? value : <><strong>{label}:</strong> {value}</>}
                             </div>
                             {label === 'Journal' && <PeopleTable people={pub.people || []} />}
                           </div>
