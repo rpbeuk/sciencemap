@@ -18,6 +18,7 @@ const DATASET_LABELS: Record<string, string> = {
   'tissue-digestion': 'Tissue Digestion',
   'cgt-regenerative-medicine': 'CGT - Regenerative Medicine',
   'cgt-translational': 'CGT - Translational',
+  'test-environment': 'Test Environment',
 };
 
 const th: React.CSSProperties = { textAlign: 'left', padding: '8px', borderBottom: '2px solid #e5e7eb', fontSize: '12px' };

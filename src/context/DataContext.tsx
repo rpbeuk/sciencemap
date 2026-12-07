@@ -76,6 +76,7 @@ export interface Publication {
   tags?: string[];
   doi?: string;
   details?: Record<string, string>;
+  classification?: string;
 }
 
 const DETAIL_FIELDS: [string, string][] = [
@@ -88,8 +89,12 @@ const DETAIL_FIELDS: [string, string][] = [
   ['cell_selection_method', 'Cell selection'],
   ['instrument', 'Instrument'],
   ['miltenyi_product', 'Miltenyi product'],
+  ['miltenyi_portfolio', 'Miltenyi portfolio'],
+  ['classification_confidence', 'Miltenyi usage'],
+  ['classification_reason', 'Classification reason'],
   ['cytokines', 'Cytokines'],
   ['culture_medium', 'Culture medium'],
+  ['medium', 'Culture medium'],
   ['culture_timeframe', 'Culture time'],
   ['cell_activation_reagent', 'Activation reagent'],
   ['target_antigen', 'Target antigen'],
@@ -97,10 +102,21 @@ const DETAIL_FIELDS: [string, string][] = [
   ['engineering_method', 'Engineering'],
 ];
 
+export const CLASSIFICATION_LABELS: Record<string, string> = {
+  high: 'Miltenyi converted',
+  medium: 'Unclear Miltenyi usage',
+  low: 'No Miltenyi product found',
+};
+
 const extractDetails = (pub: any): Record<string, string> => {
   const out: Record<string, string> = {};
   DETAIL_FIELDS.forEach(([key, label]) => {
     const v = pub[key];
+    if (key === 'classification_confidence' && typeof v === 'string') {
+      const usage = CLASSIFICATION_LABELS[v.trim().toLowerCase()];
+      if (usage) out[label] = usage;
+      return;
+    }
     if (typeof v === 'string' && v.trim() && v.trim().toLowerCase() !== 'not specified') out[label] = v.trim();
   });
   return out;
@@ -228,6 +244,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             dataset_tag: pub.dataset_tag,
             doi: pub.doi || undefined,
             details: extractDetails(pub),
+            classification: pub.classification_confidence ? String(pub.classification_confidence).toLowerCase() : undefined,
           };
           location.publications.push(publication);
         });

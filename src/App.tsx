@@ -28,6 +28,7 @@ const DATASET_TAGS: Record<string, string> = {
   'Tissue Digestion': 'tissue-digestion',
   'CGT - Regenerative Medicine': 'cgt-regenerative-medicine',
   'CGT - Translational': 'cgt-translational',
+  'Test Environment': 'test-environment',
 };
 
 function AppContent() {
@@ -82,7 +83,7 @@ function AppContent() {
 
   const defaultTerritories = ['N101', 'N102', 'N106', 'N109', 'N101', 'N103', 'N104', 'N108', 'N110'];
   const defaultPortfolios = ['Sample Prep', 'Cell Separation', 'Cell Culture', 'Cell Analysis', 'Imaging', 'Clinical'];
-  const defaultDatasets = ['Tissue Digestion', 'CGT - Regenerative Medicine', 'CGT - Translational'];
+  const defaultDatasets = ['Tissue Digestion', 'CGT - Regenerative Medicine', 'CGT - Translational', 'Test Environment'];
 
   // Check if user is logged in on mount
   useEffect(() => {
@@ -99,6 +100,7 @@ function AppContent() {
     territories: defaultTerritories,
     portfolios: defaultPortfolios,
     datasets: defaultDatasets,
+    classifications: ['high', 'medium', 'low'],
   });
 
   const handleLogout = () => {
@@ -148,7 +150,9 @@ function AppContent() {
     return (
       filters.territories.includes(pub.territory) &&
       pubTags.some((tag: string) => selectedTags.includes(tag)) &&
-      selectedDatasetTags.includes(pub.dataset_tag)
+      selectedDatasetTags.includes(pub.dataset_tag) &&
+      // records without a classification (older datasets) are not affected by this filter
+      (!pub.classification || (filters.classifications || ['high', 'medium', 'low']).includes(pub.classification))
     );
   };
 
@@ -294,6 +298,7 @@ function AppContent() {
               ['Tissue Digestion', '#facc15'],
               ['CGT - Regenerative Medicine', '#dc2626'],
               ['CGT - Translational', '#7dd3fc'],
+              ['Test Environment', '#a855f7'],
             ].map(([label, color]) => (
               <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: '2px 0' }}>
                 <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: color, border: '1px solid #000', display: 'inline-block' }} />

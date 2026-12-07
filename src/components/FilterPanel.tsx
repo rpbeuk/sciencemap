@@ -4,6 +4,7 @@ export interface FilterOptions {
   territories: string[];
   portfolios: string[];
   datasets?: string[];
+  classifications?: string[];
 }
 
 interface FilterPanelProps {
@@ -29,10 +30,27 @@ const DATASETS = [
   'Tissue Digestion',
   'CGT - Regenerative Medicine',
   'CGT - Translational',
+  'Test Environment',
 ];
 
-const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange, header }) => {
+const CLASSIFICATIONS = [
+  { value: 'high', label: 'Miltenyi converted' },
+  { value: 'medium', label: 'Unclear Miltenyi usage' },
+  { value: 'low', label: 'No Miltenyi product found' },
+];
+
+const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersChangeProp, header }) => {
   const [expandedCountry, setExpandedCountry] = useState<string | null>('Belgium/Lux');
+  const [selectedClassifications, setSelectedClassifications] = useState<string[]>(CLASSIFICATIONS.map(c => c.value));
+  const onFiltersChange = (f: FilterOptions) => onFiltersChangeProp({ classifications: selectedClassifications, ...f });
+
+  const handleClassificationChange = (value: string) => {
+    const next = selectedClassifications.includes(value)
+      ? selectedClassifications.filter(c => c !== value)
+      : [...selectedClassifications, value];
+    setSelectedClassifications(next);
+    onFiltersChangeProp({ territories: selectedTerritories, portfolios: selectedPortfolios, datasets: selectedDatasets, classifications: next });
+  };
   const [selectedTerritories, setSelectedTerritories] = useState<string[]>(['N101', 'N102', 'N106', 'N109', 'N101', 'N103', 'N104', 'N108', 'N110']);
   const [selectedPortfolios, setSelectedPortfolios] = useState<string[]>(PORTFOLIOS);
   const [selectedDatasets, setSelectedDatasets] = useState<string[]>(DATASETS);
@@ -305,6 +323,34 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange, header }) =>
               }}
             />
             <span style={{ fontSize: '13px', color: '#4b5563' }}>{dataset}</span>
+          </label>
+        ))}
+      </div>
+
+      {/* Miltenyi usage (classification confidence) */}
+      <div style={{ marginBottom: '20px' }}>
+        <h3 style={{ 
+          margin: '0 0 14px 0', 
+          fontSize: '13px', 
+          fontWeight: '600',
+          color: '#374151',
+          textTransform: 'uppercase',
+          letterSpacing: '0.5px'
+        }}>
+          🧪 Miltenyi usage
+        </h3>
+        {CLASSIFICATIONS.map(({ value, label }) => (
+          <label
+            key={value}
+            style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '10px', marginBottom: '10px' }}
+          >
+            <input
+              type="checkbox"
+              checked={selectedClassifications.includes(value)}
+              onChange={() => handleClassificationChange(value)}
+              style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: '#ea580c' }}
+            />
+            <span style={{ fontSize: '13px', color: '#4b5563' }}>{label}</span>
           </label>
         ))}
       </div>

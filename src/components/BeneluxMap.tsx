@@ -18,6 +18,7 @@ const DATASET_COLORS: Record<string, string> = {
   'tissue-digestion': '#facc15',
   'cgt-regenerative-medicine': '#dc2626',
   'cgt-translational': '#7dd3fc',
+  'test-environment': '#a855f7',
 };
 const DEFAULT_FILL = '#ea580c';
 
