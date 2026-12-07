@@ -24,6 +24,11 @@ const PORTFOLIO_TAGS: Record<string, string[]> = {
   'Clinical': ['clinical'],
 };
 
+// Card fields that are hidden when their portfolio is unchecked
+const PORTFOLIO_FIELDS: Record<string, string[]> = {
+  'Cell Separation': ['Cell selection'],
+};
+
 // Mapping of dataset display names to database tags
 const DATASET_TAGS: Record<string, string> = {
   'Tissue Digestion': 'tissue-digestion',
@@ -186,7 +191,11 @@ function AppContent() {
     if (pubs.some(p => p.year > 0 || p.journal)) propertyRows.push(['Journal', p => [p.year > 0 ? String(p.year) : '', p.journal || ''].filter(Boolean).join(' - ') || undefined]);
     const labels: string[] = [];
     pubs.forEach(p => Object.keys(p.details || {}).forEach(l => { if (!labels.includes(l)) labels.push(l); }));
-    labels.forEach(l => propertyRows.push([l, p => p.details?.[l]]));
+    // each portfolio checkbox also controls the card field that belongs to it
+    const hiddenLabels = Object.entries(PORTFOLIO_FIELDS)
+      .filter(([portfolio]) => !filters.portfolios.includes(portfolio))
+      .flatMap(([, fields]) => fields);
+    labels.filter(l => !hiddenLabels.includes(l)).forEach(l => propertyRows.push([l, p => p.details?.[l]]));
   }
 
   return (
