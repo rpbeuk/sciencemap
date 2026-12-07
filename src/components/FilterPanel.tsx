@@ -34,8 +34,8 @@ const DATASETS = [
 ];
 
 const CLASSIFICATIONS = [
-  { value: 'high', label: 'Miltenyi converted' },
-  { value: 'medium', label: 'Unclear Miltenyi usage' },
+  { value: 'high', label: 'Miltenyi committed user' },
+  { value: 'medium', label: 'Unclear/Mixed Miltenyi usage' },
   { value: 'low', label: 'Competition usage' },
   { value: 'none', label: 'No insight into article' },
 ];
