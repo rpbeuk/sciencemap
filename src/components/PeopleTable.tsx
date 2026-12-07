@@ -58,19 +58,6 @@ export function PeopleTable({ people }: { people: Person[] }) {
           <strong>Last author:</strong> {(people.find(p => p.isLast) || people[people.length - 1]).name || '–'}{' '}
           <span style={{ fontSize: '9px', color: '#888' }}>{open ? '▴' : '▾'} {people.length}</span>
         </button>
-        {open && emails.length > 0 && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
-            <CopyButton text={emails.join('; ')} title={`Copy all ${emails.length} email addresses`} />
-            <a
-              href={`mailto:${emails.join(',')}`}
-              title={`Email all ${emails.length} authors`}
-              onClick={(e) => e.stopPropagation()}
-              style={{ display: 'inline-flex', color: '#6b7280', padding: '1px 2px' }}
-            >
-              <Mail size={11} />
-            </a>
-          </span>
-        )}
       </div>
       {open && (
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -78,7 +65,21 @@ export function PeopleTable({ people }: { people: Person[] }) {
           <tr style={{ color: '#888' }}>
             <th style={{ ...cell, width: '34%', fontWeight: 600 }}>Name</th>
             <th style={{ ...cell, fontWeight: 600 }}>Role</th>
-            <th style={{ ...cell, width: '44px', fontWeight: 600 }}>Email</th>
+            <th style={{ ...cell, width: '44px', fontWeight: 600 }}>
+              {emails.length > 0 && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                  <CopyButton text={emails.join('; ')} title={`Copy all ${emails.length} email addresses`} />
+                  <a
+                    href={`mailto:${emails.join(',')}`}
+                    title={`Email all ${emails.length} authors`}
+                    onClick={(e) => e.stopPropagation()}
+                    style={{ display: 'inline-flex', color: '#6b7280', padding: '1px 2px' }}
+                  >
+                    <Mail size={11} />
+                  </a>
+                </span>
+              )}
+            </th>
           </tr>
         </thead>
         <tbody>
