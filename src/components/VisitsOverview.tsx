@@ -178,7 +178,7 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
                     <td style={td}>
                       {a.title}
                       {notesFor(a.card_key).map(h => (
-                        <div key={h.id} style={{ marginTop: 4, color: '#555' }}><strong>NOTES</strong> from {h.actor_name} ({formatDateTime(h.created_at)}): <em>{h.note}</em></div>
+                        <div key={h.id} style={{ marginTop: 4, color: '#555' }}><strong>NOTES:</strong> <em>{h.note}</em> from {h.actor_name} ({new Date(h.created_at).toLocaleDateString('nl-NL', { dateStyle: 'medium' })})</div>
                       ))}
                     </td>
                     <td style={td}>{a.flagged_by_name} · {formatDateTime(a.flagged_at)}</td>
