@@ -172,6 +172,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
         {Object.entries(TERRITORY_STRUCTURE).map(([country, territories]) => {
           const isExpanded = expandedCountry.includes(country);
           const allSelected = territories.every(t => selectedTerritories.includes(t));
+          const hiddenSelection = !isExpanded && !allSelected && territories.some(t => selectedTerritories.includes(t));
           
           return (
             <div key={country} style={{ marginBottom: '10px' }}>
@@ -188,7 +189,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
                 }}
                 onClick={() => setExpandedCountry(isExpanded ? expandedCountry.filter(c => c !== country) : [...expandedCountry, country])}
               >
-                <span style={{ fontSize: '14px', color: '#666' }}>
+                <span style={{ fontSize: '14px', color: hiddenSelection ? '#ea580c' : '#666' }}>
                   {isExpanded ? '▼' : '▶'}
                 </span>
                 <label
@@ -395,6 +396,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
 };
 
 export default FilterPanel;
+
 
 
 
