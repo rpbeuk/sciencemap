@@ -232,7 +232,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const zipcodeDb = await loadZipcodeCountryDatabase();
         
         const [enrichedResponse, geoResponse] = await Promise.all([
-          fetch('/sciencemap/enriched_publications.json'),
+          fetch('/sciencemap/enriched_publications.json', { cache: 'no-cache' }),
           fetch('/sciencemap/geo_index.json'),
         ]);
         
@@ -541,3 +541,4 @@ export const useData = () => {
   }
   return context;
 };
+
