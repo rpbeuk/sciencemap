@@ -86,15 +86,11 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
     const countryTerritories = TERRITORY_STRUCTURE[country];
     const allSelected = countryTerritories.every(t => selectedTerritories.includes(t));
     
-    if (allSelected) {
-      // When unchecking a country, deselect ALL territories (both countries)
-      setSelectedTerritories([]);
-      onFiltersChange({ territories: [], portfolios: selectedPortfolios, datasets: selectedDatasets });
-    } else {
-      // When checking a country, only select that country's territories
-      setSelectedTerritories(countryTerritories);
-      onFiltersChange({ territories: countryTerritories, portfolios: selectedPortfolios, datasets: selectedDatasets });
-    }
+    const next = allSelected
+      ? selectedTerritories.filter(t => !countryTerritories.includes(t))
+      : [...selectedTerritories, ...countryTerritories.filter(t => !selectedTerritories.includes(t))];
+    setSelectedTerritories(next);
+    onFiltersChange({ territories: next, portfolios: selectedPortfolios, datasets: selectedDatasets });
   };
 
   const handlePortfolioChange = (portfolio: string) => {
@@ -399,6 +395,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
 };
 
 export default FilterPanel;
+
 
 
 
