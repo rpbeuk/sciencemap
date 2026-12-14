@@ -52,7 +52,7 @@ const CLASSIFICATIONS = [
 ];
 
 const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersChangeProp, header, years = [] }) => {
-  const [expandedCountry, setExpandedCountry] = useState<string | null>('Belgium/Lux');
+  const [expandedCountry, setExpandedCountry] = useState<string[]>([]);
   const [selectedClassifications, setSelectedClassifications] = useState<string[]>(CLASSIFICATIONS.map(c => c.value));
   const [excludedYears, setExcludedYears] = useState<string[]>([]);
   const onFiltersChange = (f: FilterOptions) => onFiltersChangeProp({ classifications: selectedClassifications, excludedYears, ...f });
@@ -174,7 +174,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
         </h3>
         
         {Object.entries(TERRITORY_STRUCTURE).map(([country, territories]) => {
-          const isExpanded = expandedCountry === country;
+          const isExpanded = expandedCountry.includes(country);
           const allSelected = territories.every(t => selectedTerritories.includes(t));
           
           return (
@@ -190,7 +190,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
                   backgroundColor: isExpanded ? '#f3f4f6' : 'transparent',
                   transition: 'background-color 0.2s'
                 }}
-                onClick={() => setExpandedCountry(isExpanded ? null : country)}
+                onClick={() => setExpandedCountry(isExpanded ? expandedCountry.filter(c => c !== country) : [...expandedCountry, country])}
               >
                 <span style={{ fontSize: '14px', color: '#666' }}>
                   {isExpanded ? '▼' : '▶'}
@@ -399,6 +399,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
 };
 
 export default FilterPanel;
+
 
 
 
