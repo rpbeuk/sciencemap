@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import './App.css';
 import BeneluxMap from './components/BeneluxMap';
 import FilterPanel from './components/FilterPanel';
@@ -41,6 +41,7 @@ const DATASET_TAGS: Record<string, string> = {
   'CGT - Regenerative Medicine': 'cgt-regenerative-medicine',
   'CGT - Translational': 'cgt-translational',
   'Test Environment': 'test-environment',
+  'Microbeads': 'microbeads',
 };
 
 function AppContent() {
@@ -95,7 +96,7 @@ function AppContent() {
 
   const defaultTerritories = ['N101', 'N102', 'N106', 'N109', 'N101', 'N103', 'N104', 'N108', 'N110'];
   const defaultPortfolios = ['Sample Prep', 'Cell Separation', 'Cell Culture', 'Cell Analysis', 'Imaging', 'Clinical'];
-  const defaultDatasets = ['Tissue Digestion', 'CGT - Regenerative Medicine', 'CGT - Translational', 'Test Environment'];
+  const defaultDatasets = ['Tissue Digestion', 'CGT - Regenerative Medicine', 'CGT - Translational', 'Test Environment', 'Microbeads'];
 
   // Check if user is logged in on mount
   useEffect(() => {
@@ -314,6 +315,7 @@ function AppContent() {
               ['CGT - Regenerative Medicine', '#dc2626'],
               ['CGT - Translational', '#7dd3fc'],
               ['Test Environment', '#a855f7'],
+              ['Microbeads', '#22c55e'],
             ].map(([label, color]) => (
               <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: '2px 0' }}>
                 <span style={{ width: '12px', height: '12px', borderRadius: '50%', background: color, border: '1px solid #000', display: 'inline-block' }} />
@@ -519,3 +521,4 @@ function App() {
 }
 
 export default App;
+

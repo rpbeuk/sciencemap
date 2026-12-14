@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import writeExcelFile from 'write-excel-file/browser';
 import { formatDateTime, loadCardHistory } from '../utils/cardActions';
 import { ActionIcon } from './CardActions';
@@ -19,6 +19,7 @@ const DATASET_LABELS: Record<string, string> = {
   'cgt-regenerative-medicine': 'CGT - Regenerative Medicine',
   'cgt-translational': 'CGT - Translational',
   'test-environment': 'Test Environment',
+  'microbeads': 'Microbeads',
 };
 
 const th: React.CSSProperties = { textAlign: 'left', padding: '8px', borderBottom: '2px solid #e5e7eb', fontSize: '12px' };
@@ -220,3 +221,4 @@ export function VisitsOverview({ actions, visibleKeys, onOpenCard, onClose }: Pr
     </div>
   );
 }
+

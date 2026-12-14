@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 
 export interface FilterOptions {
   territories: string[];
@@ -31,6 +31,7 @@ const DATASETS = [
   'CGT - Regenerative Medicine',
   'CGT - Translational',
   'Test Environment',
+  'Microbeads',
 ];
 
 const DATASET_CHECK_COLORS: Record<string, string> = {
@@ -38,6 +39,7 @@ const DATASET_CHECK_COLORS: Record<string, string> = {
   'CGT - Regenerative Medicine': '#dc2626',
   'CGT - Translational': '#7dd3fc',
   'Test Environment': '#a855f7',
+  'Microbeads': '#22c55e',
 };
 
 const CLASSIFICATIONS = [
@@ -368,4 +370,5 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
 };
 
 export default FilterPanel;
+
 

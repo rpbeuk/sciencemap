@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+﻿import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Institution } from '../context/DataContext';
@@ -19,6 +19,7 @@ const DATASET_COLORS: Record<string, string> = {
   'cgt-regenerative-medicine': '#dc2626',
   'cgt-translational': '#7dd3fc',
   'test-environment': '#a855f7',
+  'microbeads': '#22c55e',
 };
 const DEFAULT_FILL = '#ea580c';
 
@@ -435,3 +436,4 @@ const BeneluxMap: React.FC<MapProps> = ({
 };
 
 export default BeneluxMap;
+

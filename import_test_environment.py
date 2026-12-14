@@ -1,6 +1,6 @@
-"""Import an xlsx portfolio file into public/enriched_publications.json as dataset 'test-environment'.
+﻿"""Import an xlsx portfolio file into public/enriched_publications.json as dataset 'test-environment'.
 
-Usage: python import_test_environment.py <file.xlsx> [--dry]
+Usage: python import_test_environment.py <file.xlsx> [--tag dataset-tag] [--dry]
 Zipcode / territory / CRM institute are looked up from existing records (by last author institute, then city).
 """
 import collections
@@ -11,7 +11,7 @@ import sys
 import openpyxl
 
 PATH = 'public/enriched_publications.json'
-TAG = 'test-environment'
+TAG = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else 'test-environment'
 
 
 def norm(s):
@@ -69,7 +69,7 @@ def main():
     header = [snake(str(h)) for h in rows[0]]
     out, unmatched = [], []
     for r in rows[1:]:
-        rec = {k: (None if v in ('', None) else v) for k, v in zip(header, r)}
+        rec = {k: (None if v in ('', None, 'None') else v) for k, v in zip(header, r)}
         if not rec.get('title'):
             continue
         country = country_of(rec.get('last_author_country'))
@@ -102,3 +102,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
