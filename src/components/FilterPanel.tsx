@@ -178,13 +178,13 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
           const allSelected = territories.every(t => selectedTerritories.includes(t));
           
           return (
-            <div key={country} style={{ marginBottom: '12px' }}>
+            <div key={country} style={{ marginBottom: '10px' }}>
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
-                  padding: '8px',
+                  padding: '0 4px',
                   cursor: 'pointer',
                   borderRadius: '6px',
                   backgroundColor: isExpanded ? '#f3f4f6' : 'transparent',
@@ -399,6 +399,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
 };
 
 export default FilterPanel;
+
 
 
 
