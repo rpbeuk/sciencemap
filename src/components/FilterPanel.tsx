@@ -248,57 +248,8 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
         })}
       </div>
 
-      {/* Portfolios Section */}
-      <div style={{ marginBottom: '20px' }}>
-        <h3 style={{ 
-          margin: '0 0 14px 0', 
-          fontSize: '13px', 
-          fontWeight: '600',
-          color: '#374151',
-          textTransform: 'uppercase',
-          letterSpacing: '0.5px'
-        }}>
-          📊 Portfolios
-        </h3>
-        <div style={{ marginBottom: '10px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '10px' }}>
-            <input
-              type="checkbox"
-              checked={selectedPortfolios.length === PORTFOLIOS.length}
-              onChange={handleSelectAllPortfolios}
-              style={{ 
-                cursor: 'pointer',
-                width: '16px',
-                height: '16px',
-                accentColor: '#ea580c'
-              }}
-            />
-            <span style={{ fontSize: '13px', fontWeight: '500', color: '#1f2937' }}>Select All</span>
-          </label>
-        </div>
-        {PORTFOLIOS.map((portfolio) => (
-          <label
-            key={portfolio}
-            style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '10px', marginBottom: '10px' }}
-          >
-            <input
-              type="checkbox"
-              checked={selectedPortfolios.includes(portfolio)}
-              onChange={() => handlePortfolioChange(portfolio)}
-              style={{ 
-                cursor: 'pointer',
-                width: '16px',
-                height: '16px',
-                accentColor: '#ea580c'
-              }}
-            />
-            <span style={{ fontSize: '13px', color: '#4b5563' }}>{portfolio}</span>
-          </label>
-        ))}
-      </div>
-
       {/* Datasets Section */}
-      <div style={{ marginBottom: '20px' }}>
+      <div style={{ marginBottom: '32px' }}>
         <h3 style={{ 
           margin: '0 0 14px 0', 
           fontSize: '13px', 
@@ -347,9 +298,58 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
         ))}
       </div>
 
+      {/* Portfolios Section */}
+      <div style={{ marginBottom: '32px' }}>
+        <h3 style={{ 
+          margin: '0 0 14px 0', 
+          fontSize: '13px', 
+          fontWeight: '600',
+          color: '#374151',
+          textTransform: 'uppercase',
+          letterSpacing: '0.5px'
+        }}>
+          📊 Portfolios
+        </h3>
+        <div style={{ marginBottom: '10px' }}>
+          <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '10px' }}>
+            <input
+              type="checkbox"
+              checked={selectedPortfolios.length === PORTFOLIOS.length}
+              onChange={handleSelectAllPortfolios}
+              style={{ 
+                cursor: 'pointer',
+                width: '16px',
+                height: '16px',
+                accentColor: '#ea580c'
+              }}
+            />
+            <span style={{ fontSize: '13px', fontWeight: '500', color: '#1f2937' }}>Select All</span>
+          </label>
+        </div>
+        {PORTFOLIOS.map((portfolio) => (
+          <label
+            key={portfolio}
+            style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '10px', marginBottom: '10px' }}
+          >
+            <input
+              type="checkbox"
+              checked={selectedPortfolios.includes(portfolio)}
+              onChange={() => handlePortfolioChange(portfolio)}
+              style={{ 
+                cursor: 'pointer',
+                width: '16px',
+                height: '16px',
+                accentColor: '#ea580c'
+              }}
+            />
+            <span style={{ fontSize: '13px', color: '#4b5563' }}>{portfolio}</span>
+          </label>
+        ))}
+      </div>
+
       {/* Year of publication */}
       {years.length > 0 && (
-      <div style={{ marginBottom: '20px' }}>
+      <div style={{ marginBottom: '32px' }}>
         <h3 style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: '600', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
           📅 Year of publication
         </h3>
@@ -368,7 +368,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
       )}
 
       {/* Miltenyi usage (classification confidence) */}
-      <div style={{ marginBottom: '20px' }}>
+      <div style={{ marginBottom: '32px' }}>
         <h3 style={{ 
           margin: '0 0 14px 0', 
           fontSize: '13px', 
