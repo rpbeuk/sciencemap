@@ -30,10 +30,10 @@ const PORTFOLIOS = [
 
 const DATASETS = [
   'Tissue Digestion',
+  'Microbeads',
   'CGT - Regenerative Medicine',
   'CGT - Translational',
   'Test Environment',
-  'Microbeads',
 ];
 
 const DATASET_CHECK_COLORS: Record<string, string> = {
@@ -399,6 +399,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
 };
 
 export default FilterPanel;
+
 
 
 
