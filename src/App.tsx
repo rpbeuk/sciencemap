@@ -497,7 +497,7 @@ function AppContent() {
                     {/* Dataset tags: a publication found in several datasets shows one chip per dataset */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', margin: '-4px 0 8px 0' }}>
                       {(pub.datasetTags || [pub.dataset_tag]).map((tag: string) => (
-                        <span key={tag} style={{ fontSize: '9px', padding: '1px 6px', borderRadius: '8px', color: '#1f2937', background: (DATASET_CHIP_COLORS[tag] || '#e5e7eb') + '55', border: `1px solid ${DATASET_CHIP_COLORS[tag] || '#e5e7eb'}` }}>
+                        <span key={tag} style={{ display: 'inline-flex', alignItems: 'center', lineHeight: 1, fontSize: '9px', padding: '3px 8px', borderRadius: '10px', color: '#1f2937', background: (DATASET_CHIP_COLORS[tag] || '#e5e7eb') + '55', border: `1px solid ${DATASET_CHIP_COLORS[tag] || '#e5e7eb'}` }}>
                           {DATASET_NAMES[tag] || tag}
                         </span>
                       ))}
