@@ -27,10 +27,26 @@ def country_of(v):
     return 'the Netherlands' if v in ('Netherlands', 'the Netherlands') else v
 
 
-def department_from(raw):
-    first = (raw or '').split(',')[0].strip()
-    return first if re.match(r'(department|dept)\b', first, re.I) else 'General'
+DEPT_PREFIX = re.compile(r'^(department|dept\.?|departments|division|section|sector|unit|laboratory|lab|group|faculty|school|clinic|centre|center|institute)\s+(of|for|de|van|voor)?\s*(the\s+)?', re.I)
+DEPT_KEY = re.compile(r'\b(department|dept|division|section|unit|laborator\w*|lab|group|faculty|school|clinic|institute|centre|center|afdeling|service|departement)\b', re.I)
+ORG_KEY = re.compile(r'\b(university|universit\w+|hospital|medical cent\w+|umc|amc|erasmus mc|lumc|kuleuven|ku leuven|ugent|vub|ulb|uclouvain|radboud|institute of technology|hogeschool|ziekenhuis|cancer institute|vib|nki)\b', re.I)
 
+
+def department_from(raw):
+    segs = [s.strip() for s in (raw or '').split(',') if s.strip()]
+    best = None
+    for s in segs:
+        if re.match(r'(department|dept)\b', s, re.I):
+            return DEPT_PREFIX.sub('', s).strip() or s
+        if best is None and DEPT_KEY.search(s) and not ORG_KEY.search(s) and len(s) < 80:
+            best = DEPT_PREFIX.sub('', s).strip() or s
+    if best:
+        return best
+    for s in segs:
+        m = re.search(r'\b(?:department|dept\.?|division|section)\s+(?:of|for)\s+([^,;]+)', s, re.I)
+        if m:
+            return m.group(1).strip()
+    return 'General'
 
 PORTFOLIO_TAGS = {
     'sample preparation': 'tissue digestion',
@@ -102,5 +118,6 @@ def main():
 
 if __name__ == '__main__':
     main()
+
 
 
