@@ -5,11 +5,13 @@ export interface FilterOptions {
   portfolios: string[];
   datasets?: string[];
   classifications?: string[];
+  excludedYears?: string[];
 }
 
 interface FilterPanelProps {
   onFiltersChange: (filters: FilterOptions) => void;
   header?: React.ReactNode;
+  years?: string[];
 }
 
 const TERRITORY_STRUCTURE: Record<string, string[]> = {
@@ -49,17 +51,24 @@ const CLASSIFICATIONS = [
   { value: 'none', label: 'No insight into article' },
 ];
 
-const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersChangeProp, header }) => {
+const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersChangeProp, header, years = [] }) => {
   const [expandedCountry, setExpandedCountry] = useState<string | null>('Belgium/Lux');
   const [selectedClassifications, setSelectedClassifications] = useState<string[]>(CLASSIFICATIONS.map(c => c.value));
-  const onFiltersChange = (f: FilterOptions) => onFiltersChangeProp({ classifications: selectedClassifications, ...f });
+  const [excludedYears, setExcludedYears] = useState<string[]>([]);
+  const onFiltersChange = (f: FilterOptions) => onFiltersChangeProp({ classifications: selectedClassifications, excludedYears, ...f });
+
+  const handleYearChange = (year: string) => {
+    const next = excludedYears.includes(year) ? excludedYears.filter(y => y !== year) : [...excludedYears, year];
+    setExcludedYears(next);
+    onFiltersChangeProp({ territories: selectedTerritories, portfolios: selectedPortfolios, datasets: selectedDatasets, classifications: selectedClassifications, excludedYears: next });
+  };
 
   const handleClassificationChange = (value: string) => {
     const next = selectedClassifications.includes(value)
       ? selectedClassifications.filter(c => c !== value)
       : [...selectedClassifications, value];
     setSelectedClassifications(next);
-    onFiltersChangeProp({ territories: selectedTerritories, portfolios: selectedPortfolios, datasets: selectedDatasets, classifications: next });
+    onFiltersChangeProp({ territories: selectedTerritories, portfolios: selectedPortfolios, datasets: selectedDatasets, classifications: next, excludedYears });
   };
   const [selectedTerritories, setSelectedTerritories] = useState<string[]>(['N101', 'N102', 'N106', 'N109', 'N101', 'N103', 'N104', 'N108', 'N110']);
   const [selectedPortfolios, setSelectedPortfolios] = useState<string[]>(PORTFOLIOS);
@@ -338,6 +347,26 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
         ))}
       </div>
 
+      {/* Year of publication */}
+      {years.length > 0 && (
+      <div style={{ marginBottom: '20px' }}>
+        <h3 style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: '600', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+          📅 Year of publication
+        </h3>
+        {years.map((year) => (
+          <label key={year} style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '10px', marginBottom: '10px' }}>
+            <input
+              type="checkbox"
+              checked={!excludedYears.includes(year)}
+              onChange={() => handleYearChange(year)}
+              style={{ cursor: 'pointer', width: '16px', height: '16px', accentColor: '#ea580c' }}
+            />
+            <span style={{ fontSize: '13px', color: '#4b5563' }}>{year}</span>
+          </label>
+        ))}
+      </div>
+      )}
+
       {/* Miltenyi usage (classification confidence) */}
       <div style={{ marginBottom: '20px' }}>
         <h3 style={{ 
@@ -370,5 +399,11 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
 };
 
 export default FilterPanel;
+
+
+
+
+
+
 
 

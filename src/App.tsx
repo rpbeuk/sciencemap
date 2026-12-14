@@ -25,6 +25,9 @@ const PORTFOLIO_TAGS: Record<string, string[]> = {
 };
 
 // Publications scoring below this relevance are shown greyed out, below the relevant ones
+const UNKNOWN_YEAR = 'Unknown';
+const yearKey = (pub: any): string => (pub.year ? String(pub.year) : UNKNOWN_YEAR);
+
 const LOW_RELEVANCE_THRESHOLD = 1.5;
 const isLowRelevance = (pub: any) => typeof pub.relevance === 'number' && pub.relevance < LOW_RELEVANCE_THRESHOLD;
 
@@ -154,6 +157,9 @@ function AppContent() {
   // Get all tags from selected portfolios
   const selectedTags = filters.portfolios.flatMap(portfolio => PORTFOLIO_TAGS[portfolio] || []);
 
+  const availableYears = Array.from(new Set(supabaseInsts.flatMap((inst: any) => inst.publications.map(yearKey))))
+    .sort((a, b) => (a === UNKNOWN_YEAR ? 1 : b === UNKNOWN_YEAR ? -1 : Number(b) - Number(a)));
+
   // Get all dataset tags from selected datasets
   const selectedDatasetTags = (filters.datasets || defaultDatasets).map(dataset => DATASET_TAGS[dataset]).filter(Boolean);
 
@@ -165,6 +171,7 @@ function AppContent() {
       pubTags.some((tag: string) => selectedTags.includes(tag)) &&
       selectedDatasetTags.includes(pub.dataset_tag) &&
       // records without a classification (older datasets) are not affected by this filter
+      !(filters.excludedYears || []).includes(yearKey(pub)) &&
       (!pub.classification || (filters.classifications || ['high', 'medium', 'low', 'none']).includes(pub.classification))
     );
   };
@@ -218,6 +225,7 @@ function AppContent() {
     }}>
       <FilterPanel
         onFiltersChange={setFilters}
+        years={availableYears}
         header={
           <div style={{
             margin: '-16px 0 24px 0',
@@ -521,4 +529,8 @@ function App() {
 }
 
 export default App;
+
+
+
+
 
