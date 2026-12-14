@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import './App.css';
 import BeneluxMap from './components/BeneluxMap';
 import FilterPanel from './components/FilterPanel';
@@ -31,9 +31,13 @@ const yearKey = (pub: any): string => (pub.year ? String(pub.year) : UNKNOWN_YEA
 const LOW_RELEVANCE_THRESHOLD = 1.5;
 // Datasets with a different score distribution get their own threshold
 const DATASET_RELEVANCE_THRESHOLDS: Record<string, number> = { microbeads: 0.5 };
-const isLowRelevance = (pub: any) =>
-  typeof pub.relevance === 'number' &&
-  pub.relevance < (DATASET_RELEVANCE_THRESHOLDS[pub.dataset_tag] ?? LOW_RELEVANCE_THRESHOLD);
+// A merged publication is low-relevance only when every dataset it belongs to scores it low
+const isLowRelevance = (pub: any) => {
+  const byDataset: Record<string, number | undefined> = pub.relevanceByDataset || { [pub.dataset_tag]: pub.relevance };
+  const entries = Object.entries(byDataset);
+  return entries.length > 0 && entries.every(([tag, rel]) =>
+    typeof rel === 'number' && rel < (DATASET_RELEVANCE_THRESHOLDS[tag] ?? LOW_RELEVANCE_THRESHOLD));
+};
 
 // Card fields that are hidden when their portfolio is unchecked
 const PORTFOLIO_FIELDS: Record<string, string[]> = {
@@ -49,6 +53,15 @@ const DATASET_TAGS: Record<string, string> = {
   'CGT - Translational': 'cgt-translational',
   'Test Environment': 'test-environment',
   'Microbeads': 'microbeads',
+};
+
+const DATASET_NAMES: Record<string, string> = Object.fromEntries(Object.entries(DATASET_TAGS).map(([n, t]) => [t, n]));
+const DATASET_CHIP_COLORS: Record<string, string> = {
+  'tissue-digestion': '#facc15',
+  'cgt-regenerative-medicine': '#dc2626',
+  'cgt-translational': '#7dd3fc',
+  'test-environment': '#a855f7',
+  microbeads: '#22c55e',
 };
 
 function AppContent() {
@@ -95,11 +108,24 @@ function AppContent() {
   useEffect(() => {
     if (user) refreshCardActions();
   }, [user]);
+
   const { 
     institutions: supabaseInsts,
     loading: dataLoading,
     error: dataError,
   } = useData();
+
+  // A merged publication shows the status saved under any of its former per-dataset card keys
+  const resolvedCardActions = useMemo(() => {
+    const out = { ...cardActions };
+    supabaseInsts.forEach((inst: any) => inst.publications.forEach((p: any) => {
+      const keys: string[] = p.cardKeys || [];
+      if (keys.length < 2 || out[keys[0]]) return;
+      const alt = keys.find(k => out[k]);
+      if (alt) out[keys[0]] = out[alt];
+    }));
+    return out;
+  }, [cardActions, supabaseInsts]);
 
   const defaultTerritories = ['N101', 'N102', 'N106', 'N109', 'N101', 'N103', 'N104', 'N108', 'N110'];
   const defaultPortfolios = ['Sample Prep', 'Cell Separation', 'Cell Culture', 'Cell Analysis', 'Imaging', 'Clinical'];
@@ -173,7 +199,7 @@ function AppContent() {
     return (
       filters.territories.includes(pub.territory) &&
       pubTags.some((tag: string) => selectedTags.includes(tag)) &&
-      selectedDatasetTags.includes(pub.dataset_tag) &&
+      (pub.datasetTags || [pub.dataset_tag]).some((t: string) => selectedDatasetTags.includes(t)) &&
       // records without a classification (older datasets) are not affected by this filter
       !(filters.excludedYears || []).includes(yearKey(pub)) &&
       (!pub.classification || (filters.classifications || ['high', 'medium', 'low', 'none']).includes(pub.classification))
@@ -279,7 +305,7 @@ function AppContent() {
       />
 
       {showOverview && (
-        <VisitsOverview actions={cardActions} visibleKeys={visibleCardKeys} onOpenCard={openCard} onClose={() => setShowOverview(false)} />
+        <VisitsOverview actions={resolvedCardActions} visibleKeys={visibleCardKeys} onOpenCard={openCard} onClose={() => setShowOverview(false)} />
       )}
       
       <div style={{ 
@@ -302,7 +328,7 @@ function AppContent() {
           <div style={{ flex: 1 }}>
             <BeneluxMap
               institutions={filteredInstitutions}
-              cardActions={cardActions}
+              cardActions={resolvedCardActions}
               selectedInstitution={activeInstitution}
               selectedDepartment={activeDepartment}
               onInstitutionClick={setSelectedInstitution}
@@ -431,7 +457,7 @@ function AppContent() {
                     }}
                   >
                     <CardStatusBadge
-                      action={cardActions[getCardKey(pub)]}
+                      action={resolvedCardActions[getCardKey(pub)]}
                       cardKey={getCardKey(pub)}
                       onChanged={refreshCardActions}
                     />
@@ -444,7 +470,7 @@ function AppContent() {
                       return (
                         <h4 style={{ 
                           margin: '0 0 12px 0', 
-                          paddingLeft: cardActions[getCardKey(pub)] ? '40px' : 0,
+                          paddingLeft: resolvedCardActions[getCardKey(pub)] ? '40px' : 0,
                           fontSize: '11px', 
                           fontWeight: '600', 
                           lineHeight: '1.4',
@@ -467,6 +493,15 @@ function AppContent() {
                         </h4>
                       );
                     })()}
+
+                    {/* Dataset tags: a publication found in several datasets shows one chip per dataset */}
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', margin: '-4px 0 8px 0' }}>
+                      {(pub.datasetTags || [pub.dataset_tag]).map((tag: string) => (
+                        <span key={tag} style={{ fontSize: '9px', padding: '1px 6px', borderRadius: '8px', color: '#1f2937', background: (DATASET_CHIP_COLORS[tag] || '#e5e7eb') + '55', border: `1px solid ${DATASET_CHIP_COLORS[tag] || '#e5e7eb'}` }}>
+                          {DATASET_NAMES[tag] || tag}
+                        </span>
+                      ))}
+                    </div>
 
                     {/* Properties - Always Visible */}
                     <div style={{ fontSize: '10px', color: '#666', lineHeight: '1.35', flex: 1 }}>
@@ -510,7 +545,7 @@ function AppContent() {
                     <CardActions
                       pub={pub}
                       user={user}
-                      action={cardActions[getCardKey(pub)]}
+                      action={resolvedCardActions[getCardKey(pub)]}
                       onChanged={refreshCardActions}
                     />
                   </div>

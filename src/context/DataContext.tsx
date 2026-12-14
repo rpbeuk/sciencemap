@@ -1,5 +1,6 @@
 ﻿import type { ReactNode } from 'react';
 import { createContext, useContext, useState, useEffect } from 'react';
+import { getCardKey } from '../utils/cardActions';
 import { getPublications, type Publication as SupabasePublication } from '../utils/supabaseClient';
 
 // Helper function to get coordinates from country + zipcode using country-aware database
@@ -73,6 +74,10 @@ export interface Publication {
   crm_level_3?: string;
   zipcode?: number;
   dataset_tag?: string;
+  // Every dataset this (merged) publication appears in; dataset_tag is the primary one
+  datasetTags?: string[];
+  cardKeys?: string[];
+  relevanceByDataset?: Record<string, number | undefined>;
   tags?: string[];
   doi?: string;
   details?: Record<string, string>;
@@ -311,6 +316,47 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           location.publications.push(publication);
         });
         
+        // The same publication can occur in several datasets: merge it into one record carrying all dataset tags
+        const DATASET_PRIORITY = ['tissue-digestion', 'cgt-regenerative-medicine', 'cgt-translational', 'microbeads', 'test-environment'];
+        const GENERIC_DEPTS = ['general', 'unknown department', 'unknown'];
+        const CLASS_RANK: Record<string, number> = { none: 0, low: 1, medium: 2, high: 3 };
+        const pubIdentity = (p: Publication) =>
+          p.pmid ? `pmid:${p.pmid}` : p.doi ? `doi:${p.doi.toLowerCase()}` : `title:${p.title.trim().toLowerCase()}`;
+        const mergeGroup = (group: Publication[]): Publication => {
+          if (group.length === 1) {
+            const p = group[0];
+            return { ...p, datasetTags: [p.dataset_tag || ''], cardKeys: [getCardKey(p)], relevanceByDataset: { [p.dataset_tag || '']: p.relevance } };
+          }
+          const sorted = [...group].sort((a, b) =>
+            DATASET_PRIORITY.indexOf(a.dataset_tag || '') - DATASET_PRIORITY.indexOf(b.dataset_tag || ''));
+          const primary = sorted[0];
+          const richest = [...group].sort((a, b) => Object.keys(b.details || {}).length - Object.keys(a.details || {}).length)[0];
+          const dept = sorted.map(p => p.department || 'General').find(d => !GENERIC_DEPTS.includes(d.toLowerCase())) || primary.department;
+          const classes = group.map(p => p.classification).filter((c): c is string => !!c);
+          return {
+            ...primary,
+            department: dept,
+            crm_level_3: dept,
+            year: group.map(p => p.year).find(y => y) || 0,
+            summary: group.map(p => p.summary).sort((a, b) => b.length - a.length)[0] || '',
+            tags: Array.from(new Set(group.flatMap(p => p.tags || []))),
+            details: { ...Object.assign({}, ...sorted.map(p => p.details || {}).reverse()), ...(richest.details || {}) },
+            people: group.map(p => p.people || []).sort((a, b) => b.length - a.length)[0],
+            classification: classes.sort((a, b) => (CLASS_RANK[b] ?? 0) - (CLASS_RANK[a] ?? 0))[0],
+            datasetTags: sorted.map(p => p.dataset_tag || ''),
+            cardKeys: sorted.map(p => getCardKey(p)),
+            relevanceByDataset: Object.fromEntries(sorted.map(p => [p.dataset_tag || '', p.relevance])),
+          };
+        };
+        locationMap.forEach(location => {
+          const groups = new Map<string, Publication[]>();
+          location.publications.forEach(p => {
+            const k = pubIdentity(p);
+            groups.set(k, [...(groups.get(k) || []), p]);
+          });
+          location.publications = Array.from(groups.values()).map(mergeGroup);
+        });
+
         // Create departments for each location
         const institutions = Array.from(locationMap.values()).map(location => {
           const deptMap = new Map<string, Publication[]>();

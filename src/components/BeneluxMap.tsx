@@ -27,17 +27,20 @@ const DEFAULT_FILL = '#ea580c';
 const datasetFill = (pubs: any[]): string => {
   const counts: Record<string, number> = {};
   pubs.forEach(p => {
-    const tag = p.dataset_tag && DATASET_COLORS[p.dataset_tag] ? p.dataset_tag : '';
-    counts[tag] = (counts[tag] || 0) + 1;
+    (p.datasetTags || [p.dataset_tag]).forEach((t: string) => {
+      const tag = t && DATASET_COLORS[t] ? t : '';
+      counts[tag] = (counts[tag] || 0) + 1;
+    });
   });
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const entries = Object.entries(counts);
   const colorOf = (tag: string) => DATASET_COLORS[tag] || DEFAULT_FILL;
   if (entries.length <= 1) return colorOf(entries[0]?.[0] ?? '');
   let acc = 0;
   const stops = entries.map(([tag, n]) => {
-    const start = (acc / pubs.length) * 100;
+    const start = (acc / total) * 100;
     acc += n;
-    const end = (acc / pubs.length) * 100;
+    const end = (acc / total) * 100;
     return `${colorOf(tag)} ${start}% ${end}%`;
   });
   return `conic-gradient(${stops.join(', ')})`;
