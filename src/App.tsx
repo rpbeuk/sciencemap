@@ -75,12 +75,13 @@ function AppContent() {
 
   const openCard = (key: string) => {
     for (const inst of filteredInstitutions) {
-      const dept = inst.departments.find((d: any) => d.publications.some((p: any) => getCardKey(p) === key));
+      const dept = inst.departments.find((d: any) => d.publications.some((p: any) => (p.cardKeys || [getCardKey(p)]).includes(key)));
       if (dept) {
         setSelectedInstitution(inst);
         setSelectedDepartment(dept);
         setShowOverview(false);
-        setScrollToKey(key);
+        const hit = dept.publications.find((p: any) => (p.cardKeys || [getCardKey(p)]).includes(key));
+        setScrollToKey(hit ? getCardKey(hit) : key);
         return;
       }
     }
@@ -122,7 +123,7 @@ function AppContent() {
       const keys: string[] = p.cardKeys || [];
       if (keys.length < 2 || out[keys[0]]) return;
       const alt = keys.find(k => out[k]);
-      if (alt) out[keys[0]] = out[alt];
+      if (alt) out[keys[0]] = out[alt]; // keeps its original card_key so updates hit the saved row
     }));
     return out;
   }, [cardActions, supabaseInsts]);
@@ -218,7 +219,7 @@ function AppContent() {
     .filter(inst => inst.publications.length > 0);
 
   const visibleCardKeys = new Set(
-    filteredInstitutions.flatMap(inst => inst.publications.map((p: any) => getCardKey(p)))
+    filteredInstitutions.flatMap(inst => inst.publications.flatMap((p: any) => p.cardKeys || [getCardKey(p)]))
   );
 
   const activeInstitution = selectedInstitution
@@ -305,7 +306,7 @@ function AppContent() {
       />
 
       {showOverview && (
-        <VisitsOverview actions={resolvedCardActions} visibleKeys={visibleCardKeys} onOpenCard={openCard} onClose={() => setShowOverview(false)} />
+        <VisitsOverview actions={cardActions} visibleKeys={visibleCardKeys} onOpenCard={openCard} onClose={() => setShowOverview(false)} />
       )}
       
       <div style={{ 
@@ -458,7 +459,7 @@ function AppContent() {
                   >
                     <CardStatusBadge
                       action={resolvedCardActions[getCardKey(pub)]}
-                      cardKey={getCardKey(pub)}
+                      cardKey={resolvedCardActions[getCardKey(pub)]?.card_key || getCardKey(pub)}
                       onChanged={refreshCardActions}
                     />
                     {/* Paper Title - Always Visible */}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import type { User } from '../utils/authClient';
 import {
   addNote,
@@ -146,7 +146,8 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
   const [history, setHistory] = useState<CardHistoryEntry[] | null>(null);
   const [hasHistory, setHasHistory] = useState(false);
   const isManager = user.role === 'manager';
-  const cardKey = getCardKey(pub);
+  // A merged card keeps writing to the key its existing status was saved under
+  const cardKey = action?.card_key || getCardKey(pub);
 
   useEffect(() => {
     let cancelled = false;
