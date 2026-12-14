@@ -29,7 +29,11 @@ const UNKNOWN_YEAR = 'Unknown';
 const yearKey = (pub: any): string => (pub.year ? String(pub.year) : UNKNOWN_YEAR);
 
 const LOW_RELEVANCE_THRESHOLD = 1.5;
-const isLowRelevance = (pub: any) => typeof pub.relevance === 'number' && pub.relevance < LOW_RELEVANCE_THRESHOLD;
+// Datasets with a different score distribution get their own threshold
+const DATASET_RELEVANCE_THRESHOLDS: Record<string, number> = { microbeads: 0.5 };
+const isLowRelevance = (pub: any) =>
+  typeof pub.relevance === 'number' &&
+  pub.relevance < (DATASET_RELEVANCE_THRESHOLDS[pub.dataset_tag] ?? LOW_RELEVANCE_THRESHOLD);
 
 // Card fields that are hidden when their portfolio is unchecked
 const PORTFOLIO_FIELDS: Record<string, string[]> = {
@@ -529,6 +533,7 @@ function App() {
 }
 
 export default App;
+
 
 
 
