@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef } from 'react';
+﻿import React, { useCallback, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Institution } from '../context/DataContext';
@@ -69,8 +69,8 @@ const BeneluxMap: React.FC<MapProps> = ({
   institutions,
   selectedInstitution,
   cardActions = {},
-  onInstitutionClick,
-  onDepartmentClick,
+  onInstitutionClick: onInstitutionClickProp,
+  onDepartmentClick: onDepartmentClickProp,
   resetViewKey = 0,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -79,6 +79,13 @@ const BeneluxMap: React.FC<MapProps> = ({
   const departmentMarkersRef = useRef<L.CircleMarker[]>([]);
   const linesRef = useRef<L.Polyline[]>([]);
   const departmentLabelsRef = useRef<L.Marker[]>([]);
+  // Stable wrappers: the parent passes new functions every render, which must not rebuild the map layers
+  const institutionClickRef = useRef(onInstitutionClickProp);
+  const departmentClickRef = useRef(onDepartmentClickProp);
+  institutionClickRef.current = onInstitutionClickProp;
+  departmentClickRef.current = onDepartmentClickProp;
+  const onInstitutionClick = useCallback((inst: Institution) => institutionClickRef.current(inst), []);
+  const onDepartmentClick = useCallback((dept: any) => departmentClickRef.current(dept), []);
   const savedViewRef = useRef<{ center: L.LatLng; zoom: number } | null>(null);
   const isAnimatingRef = useRef(false); // Track if we're zooming due to selection
 
@@ -160,6 +167,7 @@ const BeneluxMap: React.FC<MapProps> = ({
 
     // Remove old markers
     Object.values(markersRef.current).forEach(marker => {
+      marker.unbindTooltip();
       map.removeLayer(marker);
     });
     markersRef.current = {};
