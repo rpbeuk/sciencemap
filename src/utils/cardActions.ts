@@ -40,6 +40,10 @@ export interface CardInfo {
 export const getCardKey = (pub: { dataset_tag?: string; pmid?: number | null; doi?: string | null }) =>
   `${pub.dataset_tag || 'unknown'}:${pub.pmid || pub.doi || ''}`;
 
+// One key for the paper across all datasets (current and future): used by 'flag as junk'
+export const getJunkKey = (pub: { pmid?: number | null; doi?: string | null; title?: string }) =>
+  `junk:${pub.pmid || pub.doi || pub.title || ''}`;
+
 export async function loadCardActions(): Promise<Record<string, CardAction>> {
   const { data, error } = await supabase.from('sciencemap_card_actions').select('*');
   if (error) throw error;
@@ -94,6 +98,10 @@ export const archiveCard = (c: CardInfo, note?: string) =>
 
 export const unarchiveCard = (cardKey: string, note?: string) =>
   rpc('sciencemap_unarchive_card', { p_card_key: cardKey, p_note: note || null });
+
+export const unarchiveCards = async (cardKeys: string[], note?: string) => {
+  for (const k of cardKeys) await unarchiveCard(k, note);
+};
 
 export const addNote = (cardKey: string, note: string) =>
   rpc('sciencemap_add_note', { p_card_key: cardKey, p_note: note });

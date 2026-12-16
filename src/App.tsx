@@ -12,7 +12,7 @@ import { CardActions, CardStatusBadge } from './components/CardActions';
 import { VisitsOverview } from './components/VisitsOverview';
 import { ArchiveOverview } from './components/ArchiveOverview';
 import { PeopleTable } from './components/PeopleTable';
-import { getCardKey, loadCardActions } from './utils/cardActions';
+import { getCardKey, getJunkKey, loadCardActions } from './utils/cardActions';
 import type { CardAction } from './utils/cardActions';
 
 // Mapping of portfolios to their tags
@@ -142,7 +142,7 @@ function AppContent() {
     supabaseInsts.forEach((inst: any) => inst.publications.forEach((p: any) => {
       const keys: string[] = p.cardKeys || [];
       if (keys.length < 2 || out[keys[0]]) return;
-      const alt = keys.find(k => out[k]);
+      const alt = keys.find(k => out[k] && out[k].status !== 'archived');
       if (alt) out[keys[0]] = out[alt]; // keeps its original card_key so updates hit the saved row
     }));
     return out;
@@ -214,11 +214,24 @@ function AppContent() {
   // Get all dataset tags from selected datasets
   const selectedDatasetTags = (filters.datasets || defaultDatasets).map(dataset => DATASET_TAGS[dataset]).filter(Boolean);
 
+  // Card keys of a publication that belong to the datasets that are active right now
+  const activeKeysOf = (pub: any): string[] =>
+    (pub.cardKeys || [getCardKey(pub)]).filter((k: string) => selectedDatasetTags.includes(k.split(':')[0]));
+  // Archived by 'flag as junk' (all datasets), or in every active dataset ('flag as irrelevant')
+  const archiveInfo = (pub: any): { action: any; keys: string[] } | null => {
+    const junk = cardActions[getJunkKey(pub)];
+    if (junk?.status === 'archived') return { action: junk, keys: [getJunkKey(pub)] };
+    const act = activeKeysOf(pub);
+    if (act.length && act.every(k => cardActions[k]?.status === 'archived')) return { action: cardActions[act[0]], keys: act };
+    return null;
+  };
+  const actionOf = (pub: any) => archiveInfo(pub)?.action || resolvedCardActions[getCardKey(pub)];
+
   // Filter by territory, portfolio tags, and dataset tags (an empty selection shows nothing)
   const matchesFilters = (pub: any) => {
     const pubTags = pub.tags || [];
     return (
-      (showArchived || resolvedCardActions[getCardKey(pub)]?.status !== 'archived') &&
+      (showArchived || !archiveInfo(pub)) &&
       filters.territories.includes(pub.territory) &&
       pubTags.some((tag: string) => selectedTags.includes(tag)) &&
       (pub.datasetTags || [pub.dataset_tag]).some((t: string) => selectedDatasetTags.includes(t)) &&
@@ -507,8 +520,9 @@ function AppContent() {
                     }}
                   >
                     <CardStatusBadge
-                      action={resolvedCardActions[getCardKey(pub)]}
-                      cardKey={resolvedCardActions[getCardKey(pub)]?.card_key || getCardKey(pub)}
+                      action={actionOf(pub)}
+                      cardKey={actionOf(pub)?.card_key || getCardKey(pub)}
+                      restoreKeys={archiveInfo(pub)?.keys}
                       onChanged={refreshCardActions}
                     />
                     {/* Paper Title - Always Visible */}
@@ -520,7 +534,7 @@ function AppContent() {
                       return (
                         <h4 style={{ 
                           margin: '0 0 12px 0', 
-                          paddingLeft: resolvedCardActions[getCardKey(pub)] ? '40px' : 0,
+                          paddingLeft: actionOf(pub) ? '40px' : 0,
                           fontSize: '11px', 
                           fontWeight: '600', 
                           lineHeight: '1.4',
@@ -595,7 +609,10 @@ function AppContent() {
                     <CardActions
                       pub={pub}
                       user={user}
-                      action={resolvedCardActions[getCardKey(pub)]}
+                      action={actionOf(pub)}
+                      archiveKeys={activeKeysOf(pub).filter(k => !cardActions[k])}
+                      restoreKeys={archiveInfo(pub)?.keys}
+                      junkKey={getJunkKey(pub)}
                       onChanged={refreshCardActions}
                     />
                   </div>

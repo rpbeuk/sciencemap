@@ -10,7 +10,7 @@ import {
   loadCardHistory,
   noPotentialCard,
   reopenCard,
-  unarchiveCard,
+  unarchiveCards,
   unflagCard,
 } from '../utils/cardActions';
 import type { CardAction, CardHistoryEntry } from '../utils/cardActions';
@@ -19,6 +19,9 @@ interface Props {
   pub: any;
   user: User;
   action?: CardAction;
+  archiveKeys?: string[];
+  restoreKeys?: string[];
+  junkKey?: string;
   onChanged: () => Promise<void> | void;
 }
 
@@ -62,7 +65,7 @@ const buttonStyle = (bg: string): React.CSSProperties => ({
   fontWeight: 600,
 });
 
-export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardAction; cardKey: string; onChanged: () => Promise<void> | void }) {
+export function CardStatusBadge({ action, cardKey, restoreKeys, onChanged }: { action?: CardAction; cardKey: string; restoreKeys?: string[]; onChanged: () => Promise<void> | void }) {
   const [hover, setHover] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!action) return null;
@@ -75,7 +78,7 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
     if (busy) return;
     setBusy(true);
     try {
-      await (archived ? unarchiveCard(cardKey) : done ? reopenCard(cardKey) : completeCard(cardKey));
+      await (archived ? unarchiveCards(restoreKeys || [cardKey]) : done ? reopenCard(cardKey) : completeCard(cardKey));
       await onChanged();
     } catch (err: any) {
       alert(err.message || 'Action failed');
@@ -146,7 +149,7 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
   );
 }
 
-export function CardActions({ pub, user, action, onChanged }: Props) {
+export function CardActions({ pub, user, action, archiveKeys, restoreKeys, junkKey, onChanged }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
@@ -233,12 +236,31 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
           </button>
         )}
         {isManager && !action && (
-          <button disabled={busy} style={buttonStyle('#6b7280')} onClick={() => run(() => archiveCard(info, note))}>
+          <button
+            disabled={busy}
+            title='Archive for the datasets that are currently active'
+            style={buttonStyle('#6b7280')}
+            onClick={() => run(async () => {
+              for (const k of archiveKeys?.length ? archiveKeys : [cardKey]) {
+                await archiveCard({ ...info, cardKey: k, datasetTag: k.split(':')[0] }, note);
+              }
+            })}
+          >
             📦 Flag as irrelevant
           </button>
         )}
+        {isManager && !action && junkKey && (
+          <button
+            disabled={busy}
+            title='Archive for all datasets, including future ones'
+            style={buttonStyle('#374151')}
+            onClick={() => run(() => archiveCard({ ...info, cardKey: junkKey, datasetTag: 'all' }, note))}
+          >
+            🗑 Flag as junk
+          </button>
+        )}
         {isManager && action?.status === 'archived' && (
-          <button disabled={busy} style={buttonStyle('#2563eb')} onClick={() => run(() => unarchiveCard(cardKey, note))}>
+          <button disabled={busy} style={buttonStyle('#2563eb')} onClick={() => run(() => unarchiveCards(restoreKeys || [cardKey], note))}>
             ↺ Restore
           </button>
         )}
