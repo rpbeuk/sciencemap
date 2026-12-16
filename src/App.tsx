@@ -366,6 +366,10 @@ function AppContent() {
                   setSelectedDepartment({ name: 'All departments', isAll: true });
                 } else {
                   setSelectedInstitution(inst);
+                  // a single card: skip the department step and open it directly
+                  if (inst && inst.publications?.length === 1 && inst.departments?.length === 1) {
+                    setSelectedDepartment(inst.departments[0]);
+                  }
                 }
               }}
               onDepartmentClick={setSelectedDepartment}
