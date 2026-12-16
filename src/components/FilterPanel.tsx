@@ -393,7 +393,9 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
             <span style={{ fontSize: '13px', color: '#4b5563' }}>{label}</span>
           </label>
         ))}
-        {/* Archive (cards flagged as irrelevant) */}
+      </div>
+
+      {/* Archive (cards flagged as irrelevant) */}
       <div style={{ marginBottom: '32px' }}>
         <h3
           onClick={onOpenArchive}
@@ -412,7 +414,6 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
           <span style={{ fontSize: '13px', color: '#4b5563' }}>Show archived (irrelevant)</span>
         </label>
       </div>
-    </div>
     </div>
   );
 };
