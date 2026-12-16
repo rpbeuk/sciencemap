@@ -229,7 +229,7 @@ export function CardActions({ pub, user, action, archiveKeys, restoreKeys, junkK
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '6px', flexWrap: 'nowrap', alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: '4px', flexWrap: 'nowrap', alignItems: 'center' }}>
         {isManager && !action && (
           <button disabled={busy} style={buttonStyle('#d97706')} onClick={() => run(() => flagCard(info, note))}>
             🚩 Flag
