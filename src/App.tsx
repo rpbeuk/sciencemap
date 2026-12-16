@@ -225,9 +225,12 @@ function AppContent() {
   const activeInstitution = selectedInstitution
     ? filteredInstitutions.find(i => i.name === selectedInstitution.name) || null
     : null;
-  const activeDepartment = selectedDepartment
-    ? activeInstitution?.departments.find((d: any) => d.name === selectedDepartment.name) || null
-    : null;
+  // The 'all departments' view lists every card of the institution
+  const activeDepartment = selectedDepartment?.isAll
+    ? (activeInstitution ? { name: 'All departments', isAll: true, publications: activeInstitution.publications } : null)
+    : selectedDepartment
+      ? activeInstitution?.departments.find((d: any) => d.name === selectedDepartment.name) || null
+      : null;
 
   // Same property rows, in the same order, on every card of the open department
   const propertyRows: [string, (p: any) => string | undefined][] = [];
@@ -332,7 +335,14 @@ function AppContent() {
               cardActions={resolvedCardActions}
               selectedInstitution={activeInstitution}
               selectedDepartment={activeDepartment}
-              onInstitutionClick={setSelectedInstitution}
+              onInstitutionClick={(inst: any) => {
+                // clicking the already-open institution node shows all of its cards
+                if (inst && selectedInstitution && inst.name === selectedInstitution.name) {
+                  setSelectedDepartment({ name: 'All departments', isAll: true });
+                } else {
+                  setSelectedInstitution(inst);
+                }
+              }}
               onDepartmentClick={setSelectedDepartment}
             />
           </div>
