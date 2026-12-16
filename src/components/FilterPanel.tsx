@@ -36,14 +36,12 @@ const DATASETS = [
   'Microbeads',
   'CGT - Regenerative Medicine',
   'CGT - Translational',
-  'Test Environment',
 ];
 
 const DATASET_CHECK_COLORS: Record<string, string> = {
   'Tissue Digestion': '#facc15',
   'CGT - Regenerative Medicine': '#dc2626',
   'CGT - Translational': '#7dd3fc',
-  'Test Environment': '#a855f7',
   'Microbeads': '#22c55e',
 };
 
