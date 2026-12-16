@@ -79,6 +79,7 @@ const BeneluxMap: React.FC<MapProps> = ({
   const departmentMarkersRef = useRef<L.CircleMarker[]>([]);
   const linesRef = useRef<L.Polyline[]>([]);
   const departmentLabelsRef = useRef<L.Marker[]>([]);
+  const savedViewRef = useRef<{ center: L.LatLng; zoom: number } | null>(null);
   const isAnimatingRef = useRef(false); // Track if we're zooming due to selection
 
   useEffect(() => {
@@ -272,16 +273,23 @@ const BeneluxMap: React.FC<MapProps> = ({
     const map = mapRef.current;
     isAnimatingRef.current = true;
     map.setMaxZoom(14);
-    map.flyTo([51.5, 4.75], 8, { duration: 1 });
+    const prev = savedViewRef.current;
+    savedViewRef.current = null;
+    map.flyTo(prev ? prev.center : [51.5, 4.75], prev ? prev.zoom : 8, { duration: 1 });
     const done = () => { isAnimatingRef.current = false; map.off('zoomend', done); };
     map.on('zoomend', done);
   }, [resetViewKey]);
 
   // Zoom to institution when selected
   useEffect(() => {
-    if (!mapRef.current || !selectedInstitution) return;
+    if (!selectedInstitution) { savedViewRef.current = null; return; }
+    if (!mapRef.current) return;
     
     const map = mapRef.current;
+    // remember the view from before the first node was opened, so it can be restored later
+    if (!savedViewRef.current && map.getZoom() < 11) {
+      savedViewRef.current = { center: map.getCenter(), zoom: map.getZoom() };
+    }
     const targetZoom = 11; // Zoom level to show department details perfectly
     
     // Set flag to prevent zoom event from clearing selection during animation
