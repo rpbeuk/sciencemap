@@ -73,6 +73,7 @@ function AppContent() {
   const [cardActions, setCardActions] = useState<Record<string, CardAction>>({});
   const [showOverview, setShowOverview] = useState(false);
   const [showArchiveOverview, setShowArchiveOverview] = useState(false);
+  const [resetViewKey, setResetViewKey] = useState(0);
   const [showArchived, setShowArchived] = useState(false);
   const [pendingOpenKey, setPendingOpenKey] = useState<string | null>(null);
   const [scrollToKey, setScrollToKey] = useState<string | null>(null);
@@ -373,6 +374,7 @@ function AppContent() {
                 }
               }}
               onDepartmentClick={setSelectedDepartment}
+              resetViewKey={resetViewKey}
             />
           </div>
 
@@ -429,7 +431,14 @@ function AppContent() {
             }}>
               <div style={{ marginBottom: '16px' }}>
                 <button
-                  onClick={() => setSelectedDepartment(null)}
+                  onClick={() => {
+                    setSelectedDepartment(null);
+                    // an institute with a single card has no department step: go back to the overview
+                    if (activeInstitution && activeInstitution.publications.length === 1) {
+                      setSelectedInstitution(null);
+                      setResetViewKey(k => k + 1);
+                    }
+                  }}
                   style={{
                     padding: '6px 12px',
                     backgroundColor: '#ea580c',

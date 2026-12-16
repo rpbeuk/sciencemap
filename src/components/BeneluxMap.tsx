@@ -12,6 +12,7 @@ interface MapProps {
   selectedDepartment: any | null;
   onInstitutionClick: (inst: Institution) => void;
   onDepartmentClick: (dept: any) => void;
+  resetViewKey?: number;
 }
 
 const DATASET_COLORS: Record<string, string> = {
@@ -70,6 +71,7 @@ const BeneluxMap: React.FC<MapProps> = ({
   cardActions = {},
   onInstitutionClick,
   onDepartmentClick,
+  resetViewKey = 0,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -263,6 +265,17 @@ const BeneluxMap: React.FC<MapProps> = ({
       linesRef.current = [];
     };
   }, [institutions, cardActions, onInstitutionClick]);
+
+  // Zoom back out to the overview when requested (e.g. closing a single-card institute)
+  useEffect(() => {
+    if (!mapRef.current || !resetViewKey) return;
+    const map = mapRef.current;
+    isAnimatingRef.current = true;
+    map.setMaxZoom(14);
+    map.flyTo([51.5, 4.75], 8, { duration: 1 });
+    const done = () => { isAnimatingRef.current = false; map.off('zoomend', done); };
+    map.on('zoomend', done);
+  }, [resetViewKey]);
 
   // Zoom to institution when selected
   useEffect(() => {
