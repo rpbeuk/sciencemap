@@ -369,7 +369,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
       {/* Archive (cards flagged as irrelevant) */}
       <div style={{ marginBottom: '32px' }}>
         <h3 style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: '600', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-          🗄 Archive
+          📦 Archive
         </h3>
         <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '10px', marginBottom: '10px' }}>
           <input

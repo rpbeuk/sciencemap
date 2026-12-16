@@ -40,7 +40,7 @@ export const ACTION_ICONS: Record<string, string> = {
   reopened: '🎯',
   note: '📝',
   no_potential: '✗',
-  archived: '🗄',
+  archived: '📦',
   unarchived: '↺',
 };
 
@@ -107,7 +107,7 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
           opacity: busy ? 0.6 : 1,
         }}
       >
-        {archived ? '🗄' : noPotential ? '✗' : done ? '✓' : '🎯'}
+        {archived ? '📦' : noPotential ? '✗' : done ? '✓' : '🎯'}
       </div>
       {hover && (
         <div
@@ -234,7 +234,7 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
         )}
         {isManager && !action && (
           <button disabled={busy} style={buttonStyle('#6b7280')} onClick={() => run(() => archiveCard(info, note))}>
-            🗄 Flag as irrelevant
+            📦 Flag as irrelevant
           </button>
         )}
         {isManager && action?.status === 'archived' && (
