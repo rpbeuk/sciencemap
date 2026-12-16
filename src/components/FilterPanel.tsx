@@ -372,9 +372,9 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
         <h3
           onClick={onOpenArchive}
           title="Open archive overview"
-          style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: '600', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.5px', cursor: 'pointer', textDecoration: 'underline' }}
+          style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: '600', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.5px' ,cursor: 'pointer' }}
         >
-          &#128230; Archive &rsaquo;
+          &#128230; Archive
         </h3>
         <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '10px', marginBottom: '10px' }}>
           <input
