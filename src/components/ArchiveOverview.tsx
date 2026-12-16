@@ -54,7 +54,7 @@ export function ArchiveOverview({ actions, isManager, onOpenCard, onChanged, onC
       await writeExcelFile(sheetData, {
         worker: false,
         columns: sheetData[0].map((_, i) => ({ width: i === 3 ? 60 : i === 0 ? 40 : 22 })),
-      } as any).toFile(sciencemap-archive-${new Date().toISOString().slice(0, 10)}.xlsx);
+      } as any).toFile(`sciencemap-archive-${new Date().toISOString().slice(0, 10)}.xlsx`);
     } catch (e: any) {
       setError(e.message || 'Export failed');
     }
