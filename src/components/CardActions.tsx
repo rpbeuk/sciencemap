@@ -55,13 +55,14 @@ export function ActionIcon({ action }: { action: string }) {
 }
 
 const buttonStyle = (bg: string): React.CSSProperties => ({
-  padding: '5px 10px',
+  padding: '4px 6px',
+  whiteSpace: 'nowrap',
   background: bg,
   color: 'white',
   border: 'none',
   borderRadius: '4px',
   cursor: 'pointer',
-  fontSize: '11px',
+  fontSize: '10px',
   fontWeight: 600,
 });
 
