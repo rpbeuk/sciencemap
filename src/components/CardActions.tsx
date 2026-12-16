@@ -249,7 +249,7 @@ export function CardActions({ pub, user, action, archiveKeys, restoreKeys, junkK
             📦 Flag as irrelevant
           </button>
         )}
-        {isManager && !action && junkKey && (
+        {isManager && junkKey && (!action || (action.status === 'archived' && action.card_key !== junkKey)) && (
           <button
             disabled={busy}
             title='Archive for all datasets, including future ones'
