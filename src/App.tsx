@@ -150,6 +150,8 @@ function AppContent() {
     classifications: ['high', 'medium', 'low', 'none'],
   });
 
+  const [showArchived, setShowArchived] = useState(false);
+
   const handleLogout = () => {
     logoutUser();
     setUser(null);
@@ -198,6 +200,7 @@ function AppContent() {
   const matchesFilters = (pub: any) => {
     const pubTags = pub.tags || [];
     return (
+      (showArchived || resolvedCardActions[getCardKey(pub)]?.status !== 'archived') &&
       filters.territories.includes(pub.territory) &&
       pubTags.some((tag: string) => selectedTags.includes(tag)) &&
       (pub.datasetTags || [pub.dataset_tag]).some((t: string) => selectedDatasetTags.includes(t)) &&
@@ -260,6 +263,8 @@ function AppContent() {
       <FilterPanel
         onFiltersChange={setFilters}
         years={availableYears}
+        showArchived={showArchived}
+        onShowArchivedChange={setShowArchived}
         header={
           <div style={{
             margin: '-16px 0 24px 0',

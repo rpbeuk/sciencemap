@@ -2,6 +2,7 @@
 import type { User } from '../utils/authClient';
 import {
   addNote,
+  archiveCard,
   completeCard,
   flagCard,
   formatDateTime,
@@ -9,6 +10,7 @@ import {
   loadCardHistory,
   noPotentialCard,
   reopenCard,
+  unarchiveCard,
   unflagCard,
 } from '../utils/cardActions';
 import type { CardAction, CardHistoryEntry } from '../utils/cardActions';
@@ -27,6 +29,8 @@ const ACTION_LABELS: Record<string, string> = {
   reopened: 'Reopened',
   note: 'Note',
   no_potential: 'No potential',
+  archived: 'Flagged as irrelevant',
+  unarchived: 'Restored from archive',
 };
 
 export const ACTION_ICONS: Record<string, string> = {
@@ -36,6 +40,8 @@ export const ACTION_ICONS: Record<string, string> = {
   reopened: '🎯',
   note: '📝',
   no_potential: '✗',
+  archived: '🗄',
+  unarchived: '↺',
 };
 
 export function ActionIcon({ action }: { action: string }) {
@@ -60,15 +66,16 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
   const [hover, setHover] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!action) return null;
+  const archived = action.status === 'archived';
   const noPotential = action.status === 'no_potential';
-  const done = action.status === 'completed' || noPotential;
+  const done = action.status === 'completed' || noPotential || archived;
 
   const toggle = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (busy) return;
     setBusy(true);
     try {
-      await (done ? reopenCard(cardKey) : completeCard(cardKey));
+      await (archived ? unarchiveCard(cardKey) : done ? reopenCard(cardKey) : completeCard(cardKey));
       await onChanged();
     } catch (err: any) {
       alert(err.message || 'Action failed');
@@ -95,12 +102,12 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
           fontSize: '24px',
           fontWeight: 900,
           lineHeight: 1,
-          color: noPotential ? '#dc2626' : '#16a34a',
+          color: noPotential ? '#dc2626' : archived ? '#6b7280' : '#16a34a',
           cursor: busy ? 'wait' : 'pointer',
           opacity: busy ? 0.6 : 1,
         }}
       >
-        {noPotential ? '✗' : done ? '✓' : '🎯'}
+        {archived ? '🗄' : noPotential ? '✗' : done ? '✓' : '🎯'}
       </div>
       {hover && (
         <div
@@ -119,11 +126,11 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
           }}
         >
           <div>
-            <strong>Flagged</strong> by {action.flagged_by_name}
+            <strong>{archived ? 'Flagged as irrelevant' : 'Flagged'}</strong> by {action.flagged_by_name}
             <br />
             {formatDateTime(action.flagged_at)}
           </div>
-          {done && (
+          {done && !archived && (
             <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px solid #4b5563' }}>
               <strong>{noPotential ? 'No potential' : 'Visited'}</strong> by {action.completed_by_name}
               <br />
@@ -131,7 +138,7 @@ export function CardStatusBadge({ action, cardKey, onChanged }: { action?: CardA
             </div>
           )}
           <div style={{ marginTop: '6px', opacity: 0.7, fontStyle: 'italic' }}>
-            {done ? 'Click symbol to set back to open' : 'Click symbol to mark as visited'}
+            {archived ? 'Click symbol to restore' : done ? 'Click symbol to set back to open' : 'Click symbol to mark as visited'}
           </div>
         </div>
       )}
@@ -223,6 +230,16 @@ export function CardActions({ pub, user, action, onChanged }: Props) {
         {isManager && !action && (
           <button disabled={busy} style={buttonStyle('#d97706')} onClick={() => run(() => flagCard(info, note))}>
             🚩 Flag
+          </button>
+        )}
+        {isManager && !action && (
+          <button disabled={busy} style={buttonStyle('#6b7280')} onClick={() => run(() => archiveCard(info, note))}>
+            🗄 Flag as irrelevant
+          </button>
+        )}
+        {isManager && action?.status === 'archived' && (
+          <button disabled={busy} style={buttonStyle('#2563eb')} onClick={() => run(() => unarchiveCard(cardKey, note))}>
+            ↺ Restore
           </button>
         )}
         {isManager && action?.status === 'flagged' && (

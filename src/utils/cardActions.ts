@@ -1,8 +1,8 @@
-import { supabase } from './supabaseClient';
+﻿import { supabase } from './supabaseClient';
 
 export interface CardAction {
   card_key: string;
-  status: 'flagged' | 'completed' | 'no_potential';
+  status: 'flagged' | 'completed' | 'no_potential' | 'archived';
   title: string | null;
   institution: string | null;
   department: string | null;
@@ -18,7 +18,7 @@ export interface CardAction {
 export interface CardHistoryEntry {
   id: number;
   card_key: string;
-  action: 'flagged' | 'unflagged' | 'completed' | 'reopened' | 'note' | 'no_potential';
+  action: 'flagged' | 'unflagged' | 'completed' | 'reopened' | 'note' | 'no_potential' | 'archived' | 'unarchived';
   actor_name: string | null;
   note: string | null;
   title: string | null;
@@ -81,6 +81,19 @@ export const completeCard = (cardKey: string, note?: string) =>
 
 export const noPotentialCard = (cardKey: string, note?: string) =>
   rpc('sciencemap_no_potential_card', { p_card_key: cardKey, p_note: note || null });
+
+export const archiveCard = (c: CardInfo, note?: string) =>
+  rpc('sciencemap_archive_card', {
+    p_card_key: c.cardKey,
+    p_title: c.title,
+    p_institution: c.institution,
+    p_department: c.department,
+    p_dataset_tag: c.datasetTag,
+    p_note: note || null,
+  });
+
+export const unarchiveCard = (cardKey: string, note?: string) =>
+  rpc('sciencemap_unarchive_card', { p_card_key: cardKey, p_note: note || null });
 
 export const addNote = (cardKey: string, note: string) =>
   rpc('sciencemap_add_note', { p_card_key: cardKey, p_note: note });
