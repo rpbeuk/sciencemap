@@ -10,6 +10,7 @@ import { useData, DataProvider } from './context/DataContext';
 import { LogOut } from 'lucide-react';
 import { CardActions, CardStatusBadge } from './components/CardActions';
 import { VisitsOverview } from './components/VisitsOverview';
+import { ArchiveOverview } from './components/ArchiveOverview';
 import { PeopleTable } from './components/PeopleTable';
 import { getCardKey, loadCardActions } from './utils/cardActions';
 import type { CardAction } from './utils/cardActions';
@@ -71,21 +72,38 @@ function AppContent() {
   const [selectedDepartment, setSelectedDepartment] = useState<any>(null);
   const [cardActions, setCardActions] = useState<Record<string, CardAction>>({});
   const [showOverview, setShowOverview] = useState(false);
+  const [showArchiveOverview, setShowArchiveOverview] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
+  const [pendingOpenKey, setPendingOpenKey] = useState<string | null>(null);
   const [scrollToKey, setScrollToKey] = useState<string | null>(null);
 
   const openCard = (key: string) => {
+    // archived cards are hidden by default: show them first, then open once they are in the list
+    if (cardActions[key]?.status === 'archived' && !showArchived) {
+      setShowArchived(true);
+      setPendingOpenKey(key);
+      return;
+    }
     for (const inst of filteredInstitutions) {
       const dept = inst.departments.find((d: any) => d.publications.some((p: any) => (p.cardKeys || [getCardKey(p)]).includes(key)));
       if (dept) {
         setSelectedInstitution(inst);
         setSelectedDepartment(dept);
         setShowOverview(false);
+        setShowArchiveOverview(false);
         const hit = dept.publications.find((p: any) => (p.cardKeys || [getCardKey(p)]).includes(key));
         setScrollToKey(hit ? getCardKey(hit) : key);
         return;
       }
     }
   };
+
+  useEffect(() => {
+    if (pendingOpenKey && showArchived) {
+      setPendingOpenKey(null);
+      openCard(pendingOpenKey);
+    }
+  });
 
   useEffect(() => {
     if (!scrollToKey || !activeDepartment) return;
@@ -149,8 +167,6 @@ function AppContent() {
     datasets: defaultDatasets,
     classifications: ['high', 'medium', 'low', 'none'],
   });
-
-  const [showArchived, setShowArchived] = useState(false);
 
   const handleLogout = () => {
     logoutUser();
@@ -265,6 +281,7 @@ function AppContent() {
         years={availableYears}
         showArchived={showArchived}
         onShowArchivedChange={setShowArchived}
+        onOpenArchive={() => setShowArchiveOverview(true)}
         header={
           <div style={{
             margin: '-16px 0 24px 0',
@@ -313,6 +330,9 @@ function AppContent() {
         }
       />
 
+      {showArchiveOverview && (
+        <ArchiveOverview actions={cardActions} isManager={user.role === 'manager'} onOpenCard={openCard} onChanged={refreshCardActions} onClose={() => setShowArchiveOverview(false)} />
+      )}
       {showOverview && (
         <VisitsOverview actions={cardActions} visibleKeys={visibleCardKeys} onOpenCard={openCard} onClose={() => setShowOverview(false)} />
       )}

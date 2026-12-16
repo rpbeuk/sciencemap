@@ -14,6 +14,7 @@ interface FilterPanelProps {
   years?: string[];
   showArchived?: boolean;
   onShowArchivedChange?: (show: boolean) => void;
+  onOpenArchive?: () => void;
 }
 
 const TERRITORY_STRUCTURE: Record<string, string[]> = {
@@ -53,7 +54,7 @@ const CLASSIFICATIONS = [
   { value: 'none', label: 'No insight into article' },
 ];
 
-const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersChangeProp, header, years = [], showArchived = false, onShowArchivedChange }) => {
+const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersChangeProp, header, years = [], showArchived = false, onShowArchivedChange, onOpenArchive }) => {
   const [expandedCountry, setExpandedCountry] = useState<string[]>([]);
   const [selectedClassifications, setSelectedClassifications] = useState<string[]>(CLASSIFICATIONS.map(c => c.value));
   const [excludedYears, setExcludedYears] = useState<string[]>([]);
@@ -368,8 +369,12 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ onFiltersChange: onFiltersCha
 
       {/* Archive (cards flagged as irrelevant) */}
       <div style={{ marginBottom: '32px' }}>
-        <h3 style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: '600', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-          📦 Archive
+        <h3
+          onClick={onOpenArchive}
+          title="Open archive overview"
+          style={{ margin: '0 0 14px 0', fontSize: '13px', fontWeight: '600', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.5px', cursor: 'pointer', textDecoration: 'underline' }}
+        >
+          &#128230; Archive &rsaquo;
         </h3>
         <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '10px', marginBottom: '10px' }}>
           <input
