@@ -117,6 +117,8 @@ export const CLASSIFICATION_LABELS: Record<string, string> = {
 // article could not be read (no PDF/summary, or no extracted details) get their own category.
 const getClassification = (pub: any): string | undefined => {
   if (!pub.classification_confidence) return undefined;
+  // Datasets with an explicit usage classification are used as delivered
+  if ('usage_confidence' in pub) return String(pub.classification_confidence).toLowerCase();
   const summary = String(pub.summary || '').trim().toLowerCase();
   const noSummary = !summary || summary.startsWith('pdf not found');
   if (noSummary || Object.keys(extractDetails(pub)).length === 0) return 'none';

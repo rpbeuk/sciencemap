@@ -51,6 +51,7 @@ def department_from(raw):
 PORTFOLIO_TAGS = {
     'sample preparation': 'tissue digestion',
     'cell separation': 'cell separation',
+    'cell culture': 'cell culture',
     'flow cytometry': 'cell analysis',
     'clinical': 'clinical',
 }
@@ -104,6 +105,15 @@ def main():
         rec['last_author_country'] = country
         rec['dataset_tag'] = TAG
         rec['tags'] = tags_from(rec.get('miltenyi_portfolio'))
+        # Files with an explicit usage column: the app's "Miltenyi usage" filter reads classification_confidence
+        # (high = committed, medium = mixed/unclear, low = competition, none = unclassified); keep the real confidence apart.
+        if 'manufacturer_usage_classification' in rec or 'manufacturer_usage_classification' in header:
+            usage = (rec.get('manufacturer_usage_classification') or '').lower()
+            rec['usage_confidence'] = rec.get('classification_confidence')
+            rec['classification_confidence'] = (
+                'high' if 'committed' in usage else
+                'medium' if 'mixed' in usage or 'unclear' in usage else
+                'low' if 'competition' in usage else 'none')
         for k in ('year', 'pmid'):
             if isinstance(rec.get(k), str) and rec[k].isdigit():
                 rec[k] = int(rec[k])
