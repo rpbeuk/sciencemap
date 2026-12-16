@@ -53,6 +53,7 @@ const DATASET_TAGS: Record<string, string> = {
   'CGT - Regenerative Medicine': 'cgt-regenerative-medicine',
   'CGT - Translational': 'cgt-translational',
   'Microbeads': 'microbeads',
+  'Neuroimmunology': 'neuroimmunology',
 };
 
 const DATASET_NAMES: Record<string, string> = Object.fromEntries(Object.entries(DATASET_TAGS).map(([n, t]) => [t, n]));
@@ -62,6 +63,7 @@ const DATASET_CHIP_COLORS: Record<string, string> = {
   'cgt-translational': '#7dd3fc',
   'test-environment': '#a855f7',
   microbeads: '#22c55e',
+  neuroimmunology: '#a855f7',
 };
 
 function AppContent() {
@@ -148,7 +150,7 @@ function AppContent() {
 
   const defaultTerritories = ['N101', 'N102', 'N106', 'N109', 'N101', 'N103', 'N104', 'N108', 'N110'];
   const defaultPortfolios = ['Sample Prep', 'Cell Separation', 'Cell Culture', 'Cell Analysis', 'Imaging', 'Clinical'];
-  const defaultDatasets = ['Tissue Digestion', 'CGT - Regenerative Medicine', 'CGT - Translational', 'Microbeads'];
+  const defaultDatasets = ['Tissue Digestion', 'CGT - Regenerative Medicine', 'CGT - Translational', 'Microbeads', 'Neuroimmunology'];
 
   // Check if user is logged in on mount
   useEffect(() => {
@@ -392,6 +394,7 @@ function AppContent() {
             {[
               ['Tissue Digestion', '#facc15'],
               ['Microbeads', '#22c55e'],
+    ['Neuroimmunology', '#a855f7'],
               ['CGT - Regenerative Medicine', '#dc2626'],
               ['CGT - Translational', '#7dd3fc'],
                       ].map(([label, color]) => (

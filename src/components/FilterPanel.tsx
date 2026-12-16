@@ -36,6 +36,7 @@ const DATASETS = [
   'Microbeads',
   'CGT - Regenerative Medicine',
   'CGT - Translational',
+  'Neuroimmunology',
 ];
 
 const DATASET_CHECK_COLORS: Record<string, string> = {
@@ -43,6 +44,7 @@ const DATASET_CHECK_COLORS: Record<string, string> = {
   'CGT - Regenerative Medicine': '#dc2626',
   'CGT - Translational': '#7dd3fc',
   'Microbeads': '#22c55e',
+  'Neuroimmunology': '#a855f7',
 };
 
 const CLASSIFICATIONS = [

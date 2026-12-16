@@ -319,7 +319,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         });
         
         // The same publication can occur in several datasets: merge it into one record carrying all dataset tags
-        const DATASET_PRIORITY = ['tissue-digestion', 'cgt-regenerative-medicine', 'cgt-translational', 'microbeads', 'test-environment'];
+        const DATASET_PRIORITY = ['tissue-digestion', 'cgt-regenerative-medicine', 'cgt-translational', 'microbeads', 'neuroimmunology'];
         const GENERIC_DEPTS = ['general', 'unknown department', 'unknown'];
         const CLASS_RANK: Record<string, number> = { none: 0, low: 1, medium: 2, high: 3 };
         const pubIdentity = (p: Publication) =>

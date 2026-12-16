@@ -20,6 +20,7 @@ const DATASET_LABELS: Record<string, string> = {
   'cgt-translational': 'CGT - Translational',
   'test-environment': 'Test Environment',
   'microbeads': 'Microbeads',
+  'neuroimmunology': 'Neuroimmunology',
 };
 
 const th: React.CSSProperties = { textAlign: 'left', padding: '8px', borderBottom: '2px solid #e5e7eb', fontSize: '12px' };

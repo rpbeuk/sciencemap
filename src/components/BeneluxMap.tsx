@@ -21,6 +21,7 @@ const DATASET_COLORS: Record<string, string> = {
   'cgt-translational': '#7dd3fc',
   'test-environment': '#a855f7',
   'microbeads': '#22c55e',
+  'neuroimmunology': '#a855f7',
 };
 const DEFAULT_FILL = '#ea580c';
 
